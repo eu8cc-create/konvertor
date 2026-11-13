@@ -90,6 +90,14 @@ public class MainActivity extends Activity {
         setContentView(webView);
     }
 
+    @Override
+    protected void onResume() {
+        super.onResume();
+        if (webView != null) {
+            webView.evaluateJavascript("window.autoRefreshRates && window.autoRefreshRates()", null);
+        }
+    }
+
     private void applyEdgeToEdge() {
         if (Build.VERSION.SDK_INT >= 35) {
             getWindow().setDecorFitsSystemWindows(false);
