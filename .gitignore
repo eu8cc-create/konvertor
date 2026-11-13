@@ -2,9 +2,6 @@
 dist/
 *.apk
 
-# Local snapshots (not part of the source history)
-archive/
-
 # Secrets
 *.keystore
 *.jks

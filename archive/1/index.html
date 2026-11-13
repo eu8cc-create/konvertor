@@ -1,0 +1,262 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+<title>Конвертер RUB ↔ BYN</title>
+<link rel="manifest" href="manifest.json">
+<meta name="theme-color" content="#1a73e8">
+<meta name="mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-status-bar-style" content="default">
+<meta name="apple-mobile-web-app-title" content="RUB↔BYN">
+<link rel="icon" href="ico.png" type="image/png">
+<style>
+  * { box-sizing: border-box; margin: 0; padding: 0; }
+  body {
+    font-family: -apple-system, Roboto, "Segoe UI", Arial, sans-serif;
+    background: #f1f3f4;
+    min-height: 100vh;
+    display: flex;
+    flex-direction: column;
+    align-items: center;
+    padding: 16px;
+    color: #202124;
+  }
+  .app {
+    width: 100%;
+    max-width: 420px;
+    background: #fff;
+    border-radius: 20px;
+    padding: 22px 18px;
+    box-shadow: 0 4px 20px rgba(0,0,0,.1);
+    margin-top: 12px;
+  }
+  h1 { font-size: 20px; text-align: center; margin-bottom: 4px; }
+  .subtitle { text-align: center; color: #5f6368; font-size: 13px; margin-bottom: 16px; }
+  .rate-box {
+    background: #e8f0fe;
+    border-radius: 12px;
+    padding: 12px;
+    text-align: center;
+    margin-bottom: 14px;
+    font-size: 14px;
+  }
+  .rate-box b { color: #1a73e8; }
+  .rate-edit { display: flex; gap: 8px; margin-top: 8px; }
+  .rate-edit input {
+    flex: 1; padding: 8px 10px; font-size: 15px;
+    border: 1px solid #dadce0; border-radius: 8px;
+  }
+  .field { margin-bottom: 10px; }
+  .field label {
+    display: block; font-size: 13px; color: #5f6368; margin-bottom: 6px; font-weight: 600;
+  }
+  .input-row { display: flex; align-items: center; gap: 8px; }
+  .flag {
+    min-width: 52px; height: 48px; border-radius: 10px;
+    display: flex; align-items: center; justify-content: center;
+    font-weight: bold; font-size: 14px; color: #fff;
+  }
+  .rub { background: #1a73e8; }
+  .byn { background: #d93025; }
+  input.amount {
+    flex: 1; width: 100%; padding: 14px 12px; font-size: 22px; font-weight: 600;
+    border: 2px solid #dadce0; border-radius: 12px; outline: none; min-width: 0;
+  }
+  input.amount:focus { border-color: #1a73e8; }
+  .swap-wrap { display: flex; justify-content: center; margin: 6px 0; }
+  #swapBtn {
+    width: 52px; height: 52px; border-radius: 50%;
+    border: none; background: #1a73e8; color: #fff;
+    font-size: 24px; cursor: pointer; box-shadow: 0 2px 8px rgba(26,115,232,.4);
+  }
+  #swapBtn:active { transform: scale(.94); }
+  .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  button.action {
+    padding: 13px; font-size: 15px; font-weight: 600;
+    border: none; border-radius: 12px; cursor: pointer;
+  }
+  .update { background: #1a73e8; color: #fff; }
+  .clear { background: #f1f3f4; color: #202124; }
+  .status { text-align: center; font-size: 12px; color: #5f6368; margin-top: 10px; min-height: 16px; }
+  .quick { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
+  .quick button {
+    flex: 1; padding: 8px; font-size: 13px; border-radius: 20px;
+    border: 1px solid #dadce0; background: #fff; cursor: pointer; white-space: nowrap;
+  }
+  .hint {
+    max-width: 420px; font-size: 12px; color: #5f6368; margin-top: 14px;
+    line-height: 1.5; text-align: center;
+  }
+</style>
+</head>
+<body>
+
+<div class="app">
+  <h1>💱 RUB ↔ BYN</h1>
+  <div class="subtitle">Русский рубль ⇄ Белорусский рубль</div>
+
+  <div class="rate-box">
+    <div id="rateText">1 RUB = <b>0.0345</b> BYN<br>1 BYN = <b>28.99</b> RUB</div>
+    <div class="rate-edit">
+      <input id="rateInput" type="number" step="any" min="0" value="0.0345" title="Сколько BYN за 1 RUB">
+    </div>
+    <div style="font-size:11px;margin-top:6px;color:#5f6368">Курс: сколько BYN дают за 1 RUB. Можно править вручную.</div>
+  </div>
+
+  <div class="field">
+    <label>🇷🇺 Российские рубли (RUB ₽)</label>
+    <div class="input-row">
+      <div class="flag rub">₽</div>
+      <input id="rubInput" class="amount" type="number" inputmode="decimal" step="any" min="0" placeholder="0" value="1000">
+    </div>
+  </div>
+
+  <div class="swap-wrap">
+    <button id="swapBtn" title="Поменять местами">⇅</button>
+  </div>
+
+  <div class="field">
+    <label>🇧🇾 Белорусские рубли (BYN Br)</label>
+    <div class="input-row">
+      <div class="flag byn">Br</div>
+      <input id="bynInput" class="amount" type="number" inputmode="decimal" step="any" min="0" placeholder="0">
+    </div>
+  </div>
+
+  <div class="quick">
+    <button data-rub="100">100 ₽</button>
+    <button data-rub="500">500 ₽</button>
+    <button data-rub="1000">1000 ₽</button>
+    <button data-rub="5000">5000 ₽</button>
+  </div>
+  <div class="quick">
+    <button data-byn="10">10 Br</button>
+    <button data-byn="50">50 Br</button>
+    <button data-byn="100">100 Br</button>
+    <button data-byn="500">500 Br</button>
+  </div>
+
+  <div class="buttons">
+    <button class="action update" id="updateRateBtn">🔄 Курс из сети</button>
+    <button class="action clear" id="clearBtn">✕ Очистить</button>
+  </div>
+
+  <div class="status" id="status"></div>
+</div>
+
+<div class="hint">
+  Работает без интернета после первого открытия.<br>
+  Чтобы установить как приложение: Chrome → ⋮ → «Добавить на главный экран».
+</div>
+
+<script>
+const rubInput = document.getElementById('rubInput');
+const bynInput = document.getElementById('bynInput');
+const rateInput = document.getElementById('rateInput');
+const rateText = document.getElementById('rateText');
+const statusEl = document.getElementById('status');
+
+let lastEdited = 'rub'; // что меняли последним
+
+function getRate() {
+  let r = parseFloat(rateInput.value);
+  if (!r || r <= 0) r = 0.0345;
+  return r;
+}
+
+function updateRateText() {
+  const r = getRate();
+  const inv = 1 / r;
+  rateText.innerHTML = `1 RUB = <b>${r.toFixed(4)}</b> BYN<br>1 BYN = <b>${inv.toFixed(2)}</b> RUB`;
+  localStorage.setItem('rub_byn_rate', r);
+}
+
+function rubToByn() {
+  const r = getRate();
+  const rub = parseFloat(rubInput.value);
+  if (isNaN(rub)) { bynInput.value = ''; return; }
+  bynInput.value = (rub * r).toFixed(2).replace(/\.00$/, '');
+}
+
+function bynToRub() {
+  const r = getRate();
+  const byn = parseFloat(bynInput.value);
+  if (isNaN(byn)) { rubInput.value = ''; return; }
+  rubInput.value = (byn / r).toFixed(2).replace(/\.00$/, '');
+}
+
+rubInput.addEventListener('input', () => { lastEdited = 'rub'; rubToByn(); });
+bynInput.addEventListener('input', () => { lastEdited = 'byn'; bynToRub(); });
+rateInput.addEventListener('input', () => {
+  updateRateText();
+  if (lastEdited === 'rub') rubToByn(); else bynToRub();
+});
+
+document.getElementById('swapBtn').addEventListener('click', () => {
+  // меняем значения местами и пересчитываем
+  const tmp = rubInput.value;
+  rubInput.value = bynInput.value;
+  // пересчет по текущему направлению
+  lastEdited = 'rub';
+  rubToByn();
+  statusEl.textContent = 'Значения поменяны местами';
+  setTimeout(() => statusEl.textContent = '', 1500);
+});
+
+document.getElementById('clearBtn').addEventListener('click', () => {
+  rubInput.value = ''; bynInput.value = '';
+  rubInput.focus();
+});
+
+document.querySelectorAll('[data-rub]').forEach(b => {
+  b.addEventListener('click', () => {
+    rubInput.value = b.dataset.rub; lastEdited = 'rub'; rubToByn();
+  });
+});
+document.querySelectorAll('[data-byn]').forEach(b => {
+  b.addEventListener('click', () => {
+    bynInput.value = b.dataset.byn; lastEdited = 'byn'; bynToRub();
+  });
+});
+
+// Загрузка сохранённого курса
+(function init() {
+  const saved = parseFloat(localStorage.getItem('rub_byn_rate'));
+  if (saved && saved > 0 && saved < 1) rateInput.value = saved;
+  updateRateText();
+  rubToByn();
+})();
+
+// Курс из интернета (бесплатный API без ключа)
+document.getElementById('updateRateBtn').addEventListener('click', async () => {
+  statusEl.textContent = 'Загружаю курс...';
+  try {
+    // open.er-api.com — бесплатный, без ключа
+    const res = await fetch('https://open.er-api.com/v6/latest/RUB');
+    const data = await res.json();
+    if (data && data.rates && data.rates.BYN) {
+      const newRate = data.rates.BYN;
+      rateInput.value = newRate.toFixed(4);
+      updateRateText();
+      if (lastEdited === 'rub') rubToByn(); else bynToRub();
+      statusEl.textContent = 'Курс обновлён: ' + new Date().toLocaleString('ru-RU');
+      localStorage.setItem('rub_byn_rate', newRate);
+    } else {
+      throw new Error('Нет курса BYN');
+    }
+  } catch (e) {
+    statusEl.textContent = 'Нет сети. Используется сохранённый курс.';
+  }
+});
+
+// Регистрация service worker для офлайна
+if ('serviceWorker' in navigator) {
+  window.addEventListener('load', () => {
+    navigator.serviceWorker.register('sw.js').catch(()=>{});
+  });
+}
+</script>
+</body>
+</html>
