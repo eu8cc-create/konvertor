@@ -1,6 +1,7 @@
 import functools
 import http.server
 import pathlib
+import re
 import sys
 import threading
 import traceback
@@ -8,6 +9,7 @@ import traceback
 from playwright.sync_api import sync_playwright
 
 ROOT = pathlib.Path(__file__).resolve().parents[1]
+APP_VERSION = re.search(r"const APP_VERSION = '([^']+)'", (ROOT / 'index.html').read_text(encoding='utf-8')).group(1)
 
 
 class Handler(http.server.SimpleHTTPRequestHandler):
@@ -38,7 +40,7 @@ def main():
             page.wait_for_function("() => !!document.getElementById('appVersion')")
 
             assert page.title() == 'Конвертер валют'
-            assert page.locator('#appVersion').inner_text() == '1.2.0'
+            assert page.locator('#appVersion').inner_text() == APP_VERSION
             assert page.locator('#amt_rub').get_attribute('aria-label') == 'Российские рубли (RUB)'
             assert 'Стартовые курсы' in page.locator('#rateInfo').inner_text()
 
@@ -179,7 +181,7 @@ def main():
             context.set_offline(True)
             page.reload(wait_until='load')
             assert page.title() == 'Конвертер валют'
-            assert page.locator('#appVersion').inner_text() == '1.2.0'
+            assert page.locator('#appVersion').inner_text() == APP_VERSION
             context.set_offline(False)
 
             assert not page_errors, page_errors
