@@ -85,9 +85,6 @@
     margin-top: 12px;
     border-top: 4px solid var(--accent);
   }
-  h1 { font-size: 20px; text-align: center; margin-bottom: 4px; }
-  h1 .h1-icon { width: 22px; height: 22px; vertical-align: -4px; margin-right: 4px; }
-  .subtitle { text-align: center; color: var(--muted); font-size: 13px; margin-bottom: 16px; }
   .icon {
     width: 18px; height: 18px; flex: 0 0 auto;
     fill: none; stroke: currentColor; stroke-width: 2;
@@ -128,14 +125,16 @@
   .flag {
     min-width: 52px; height: 48px; border-radius: 10px;
     display: flex; align-items: center; justify-content: center;
-    font-weight: bold; font-size: 15px; color: #fff;
-    box-shadow: 0 2px 6px rgba(0, 0, 0, .25);
+    font-weight: bold; font-size: 15px; color: var(--text);
+    background: var(--soft); border: 1px solid var(--line);
+    border-left: 4px solid var(--flag-color, var(--muted));
+    box-shadow: none;
   }
-  .rub { background: linear-gradient(135deg, #1a73e8, #4285f4); }
-  .byn { background: linear-gradient(135deg, #c5221f, #e8710a); }
-  .usd { background: linear-gradient(135deg, #137333, #34a853); }
-  .eur { background: linear-gradient(135deg, #5e35b1, #9c27b0); }
-  .cny { background: linear-gradient(135deg, #b06000, #e8710a); }
+  .rub { --flag-color: #4285f4; }
+  .byn { --flag-color: #e8710a; }
+  .usd { --flag-color: #34a853; }
+  .eur { --flag-color: #9c27b0; }
+  .cny { --flag-color: #b06000; }
   input.amount {
     flex: 1; width: 100%; padding: 14px 42px 14px 12px; font-size: 22px; font-weight: 600;
     border: 2px solid var(--line); border-radius: 12px; outline: none; min-width: 0;
@@ -166,7 +165,10 @@
     flex: 1; min-width: 0; margin: 0; text-align: left;
     font-size: 12px; line-height: 1.35; padding: 6px 10px;
     border-radius: 12px; background: var(--soft);
+    display: flex; flex-direction: column; gap: 1px;
   }
+  .rate-info .rate-main { font-weight: 600; }
+  .rate-info .rate-ago { font-size: 11px; opacity: .85; }
   button.refresh {
     flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
     min-height: 40px; padding: 0 12px; border: none; border-radius: 20px;
@@ -176,22 +178,19 @@
   }
   button.refresh:active { transform: scale(.97); }
   button.refresh:disabled { opacity: .55; cursor: default; box-shadow: none; }
-  button.refresh .icon, button.copy-all .icon { width: 16px; height: 16px; }
-  .bottom-actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
-  button.action {
-    padding: 13px; font-size: 15px; font-weight: 600;
-    border: none; border-radius: 12px; cursor: pointer;
-  }
-  button.action.clear { flex: 1; min-height: 44px; background: var(--soft); color: var(--text); }
-  button.copy-all {
-    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
+  button.refresh .icon { width: 16px; height: 16px; }
+  .secondary-actions { display: flex; justify-content: flex-end; gap: 12px; margin: -2px 0 10px; }
+  button.mini {
+    display: inline-flex; align-items: center; gap: 5px;
     border: none; background: transparent; color: var(--muted);
-    font-size: 13px; font-weight: 600; padding: 10px 4px; cursor: pointer; white-space: nowrap;
+    font-size: 12px; font-weight: 600; padding: 6px 2px; cursor: pointer; white-space: nowrap;
   }
-  button.copy-all:active { color: var(--text); }
+  button.mini:active { color: var(--text); }
+  button.mini .icon { width: 15px; height: 15px; }
   .status { text-align: center; font-size: 12px; color: var(--muted); margin-top: 10px; min-height: 16px; }
   .quick { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
   .quick-label { font-size: 12px; color: var(--muted); }
+  body.editing #quick { display: none; }
   .quick button {
     flex: 1 1 72px; max-width: 140px; min-height: 44px; padding: 8px; font-size: 13px;
     border-radius: 20px; border: 1px solid var(--line); background: var(--card); color: var(--text);
@@ -215,9 +214,19 @@
   .rate-info.manual { color: var(--orange); font-weight: 600; }
   .rate-info.off { color: var(--orange); font-weight: 600; }
   .auto-row { display: flex; gap: 8px; align-items: center; justify-content: center; font-size: 13px; color: var(--muted); margin: 8px 0 2px; }
-  .auto-row input { width: 18px; height: 18px; }
+  .auto-row span { font-size: 13px; }
   .set-group { background: var(--setbg); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
   .set-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
+  details.set-group > summary {
+    cursor: pointer; list-style: none; display: flex; align-items: center;
+    justify-content: space-between; margin-bottom: 0;
+  }
+  details.set-group > summary::-webkit-details-marker { display: none; }
+  details.set-group > summary::after {
+    content: '▾'; color: var(--muted); font-size: 14px; transition: transform .16s ease;
+  }
+  details.set-group[open] > summary { margin-bottom: 6px; }
+  details.set-group[open] > summary::after { transform: rotate(180deg); }
   .set-group select {
     width: 100%; min-height: 44px; padding: 10px; font-size: 15px; margin-top: 8px;
     border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text);
@@ -261,8 +270,8 @@
     border-radius: 50%; background: var(--muted);
     transition: transform .16s ease, background .16s ease;
   }
-  button.switch[aria-checked="true"]::before { background: var(--active-soft); border-color: var(--active-line); }
-  button.switch[aria-checked="true"]::after { transform: translateX(20px); background: var(--active-line); }
+  button.switch[aria-checked="true"]::before { background: var(--active-line); border-color: var(--active-line); }
+  button.switch[aria-checked="true"]::after { transform: translateX(20px); background: var(--card); }
   .mrow { display: flex; align-items: center; gap: 8px; margin-top: 8px; }
   .mrow label { flex: 1; font-size: 13px; color: var(--muted); }
   .mrow input {
@@ -300,8 +309,8 @@
     button.refresh { font-size: 12px; padding: 0 10px; min-height: 38px; }
     .chips button { font-size: 11px; padding: 8px 2px; }
     .cur-row .cname { font-size: 12px; }
-    button.copy-all { font-size: 12px; }
-    button.action.clear { font-size: 14px; padding: 12px; }
+    .secondary-actions { gap: 8px; }
+    button.mini { font-size: 11px; }
   }
   @media (prefers-reduced-motion: reduce) {
     #viewConv, #viewSet { animation: none; }
@@ -323,26 +332,23 @@
 
   <div id="viewConv">
     <div id="convHead">
-      <h1><svg class="icon h1-icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>Конвертер</h1>
-      <div class="subtitle" id="convSub"></div>
-
       <div class="rate-box">
         <div id="rateText"></div>
       </div>
     </div>
     <div class="rate-bar">
-      <div id="rateInfo" class="rate-info"></div>
+      <div id="rateInfo" class="rate-info"><span id="rateMain"></span><span id="rateAgo"></span></div>
       <button class="refresh" id="updateRateBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Обновить</button>
+    </div>
+
+    <div class="secondary-actions">
+      <button class="mini" id="clearBtn">✕ Очистить</button>
+      <button class="mini" id="copyAllBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Скопировать всё</button>
     </div>
 
     <div id="fields"></div>
 
     <div class="quick" id="quick"></div>
-
-    <div class="bottom-actions">
-      <button class="action clear" id="clearBtn">✕ Очистить</button>
-      <button class="copy-all" id="copyAllBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>Скопировать всё</button>
-    </div>
 
     <div class="status" id="status" role="status" aria-live="polite" aria-atomic="true"></div>
   </div>
@@ -355,7 +361,7 @@
         <button data-src="nbrb" aria-label="Национальный банк Республики Беларусь"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18M12 2 3 8h18l-9-6z"/></svg>НБРБ</button>
         <button data-src="cbr" aria-label="Центральный банк Российской Федерации"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M3 10l9-7 9 7H3z"/></svg>ЦБ РФ</button>
       </div>
-      <label class="auto-row"><input type="checkbox" id="autoUpd" checked> Обновлять курсы при запуске</label>
+      <div class="auto-row"><button class="switch" id="autoUpd" type="button" role="switch" aria-checked="true" aria-label="Обновлять курсы при запуске"></button><span>Обновлять курсы при запуске</span></div>
     </div>
 
     <div class="set-group">
@@ -369,7 +375,7 @@
         <option value="normal">Обычный шрифт</option>
         <option value="large">Крупный шрифт</option>
       </select>
-      <label class="auto-row"><input type="checkbox" id="headBox" checked> Заголовок и сводка курсов</label>
+      <div class="auto-row"><button class="switch" id="headBox" type="button" role="switch" aria-checked="true" aria-label="Показывать сводку курсов"></button><span>Показывать сводку курсов</span></div>
     </div>
 
     <div class="set-group">
@@ -389,14 +395,14 @@
       <div class="note">⠿ — перетащите для порядка (или ↑/↓ с клавиатуры), переключатель — показать/скрыть.</div>
     </div>
 
-    <div class="set-group">
-      <div class="set-title">Курсы вручную (к рублю)</div>
+    <details class="set-group">
+      <summary class="set-title">Курсы вручную (к рублю)</summary>
       <div class="mrow"><label for="m_byn">BYN за 1 RUB</label><input id="m_byn" type="number" step="any" min="0"></div>
       <div class="mrow"><label for="m_usd">RUB за 1 USD</label><input id="m_usd" type="number" step="any" min="0"></div>
       <div class="mrow"><label for="m_eur">RUB за 1 EUR</label><input id="m_eur" type="number" step="any" min="0"></div>
       <div class="mrow"><label for="m_cny">RUB за 1 CNY</label><input id="m_cny" type="number" step="any" min="0"></div>
       <div class="note">Сохраняются для текущего источника.</div>
-    </div>
+    </details>
 
     <div class="about">Конвертер валют · v<span id="appVersion"></span> · офлайн</div>
   </div>
@@ -422,7 +428,7 @@ const FETCH_TIMEOUT = 15000;
 const MAX_AMOUNT = 1e15;
 const AUTO_REFRESH_MS = 60 * 60 * 1000;
 const AUTO_CHECK_MS = 15 * 60 * 1000;
-const APP_VERSION = '1.2.2';
+const APP_VERSION = '1.2.3';
 const COPY_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 
 // ---------- Хранилище: localStorage + нативный мост Prefs ----------
@@ -503,9 +509,11 @@ function initHead() {
   applyHead();
   const box = document.getElementById('headBox');
   if (!box) return;
-  box.checked = store.get('show_head') !== '0';
-  box.addEventListener('change', () => {
-    store.set('show_head', box.checked ? '1' : '0');
+  box.setAttribute('aria-checked', store.get('show_head') !== '0' ? 'true' : 'false');
+  box.addEventListener('click', () => {
+    const on = box.getAttribute('aria-checked') !== 'true';
+    box.setAttribute('aria-checked', on ? 'true' : 'false');
+    store.set('show_head', on ? '1' : '0');
     applyHead();
   });
 }
@@ -607,7 +615,18 @@ function renderMain() {
     lab.htmlFor = inp.id;
     inp.setAttribute('aria-label', m.name);
     inp.addEventListener('input', () => { lastEdited = code; recalc(); renderQuick(); });
-    inp.addEventListener('focus', () => { try { inp.select(); } catch (e) {} });
+    inp.addEventListener('focus', () => {
+      try { inp.select(); } catch (e) {}
+      lastEdited = code;
+      markHot();
+      renderQuick();
+      document.body.classList.add('editing');
+    });
+    inp.addEventListener('blur', () => {
+      setTimeout(() => {
+        if (!document.querySelector('#fields input:focus')) document.body.classList.remove('editing');
+      }, 0);
+    });
     row.appendChild(fl);
     row.appendChild(inp);
     const cp = document.createElement('button');
@@ -621,7 +640,6 @@ function renderMain() {
     div.appendChild(row);
     box.appendChild(div);
   });
-  document.getElementById('convSub').textContent = visible.map((c) => c.toUpperCase()).join(' ⇄ ');
   visible.forEach((c) => { if (keep[c] !== undefined) { const i = amt(c); if (i) i.value = keep[c]; } });
   renderQuick();
   updateRateText();
@@ -807,6 +825,8 @@ function relTimeShort(ts) {
 }
 function updateRateInfo() {
   const el = document.getElementById('rateInfo');
+  const main = document.getElementById('rateMain');
+  const ago = document.getElementById('rateAgo');
   const fetched = getFetched(rateSrc);
   const rateAt = getRateAt(rateSrc);
   const dateStr = store.get(srcKey(rateSrc) + 'date') || '';
@@ -819,20 +839,32 @@ function updateRateInfo() {
   if (manual) el.classList.add('manual');
   if (!manual && !fetched) el.classList.add('stale');
   if (!manual && fetched && !offline) el.classList.add((Date.now() - ageBase) < 24 * 3600 * 1000 ? 'fresh' : 'stale');
+  function setInfo(mainText, agoText) {
+    if (main && ago) {
+      main.textContent = mainText;
+      ago.textContent = agoText;
+    } else {
+      el.textContent = mainText + (agoText ? ' · ' + agoText : '');
+    }
+  }
   if (manual) {
-    let s = (offline ? 'Офлайн · ' : '') + 'Ручной курс · ' + SRC_SHORT[rateSrc];
-    if (manualAt) s += ' · изменён ' + relTimeShort(manualAt);
-    el.textContent = s;
+    setInfo(
+      (offline ? 'Офлайн · ' : '') + 'Ручной курс · ' + SRC_SHORT[rateSrc],
+      manualAt ? 'изменён ' + relTimeShort(manualAt) : ''
+    );
     return;
   }
   if (!fetched) {
-    el.textContent = (offline ? 'Офлайн · ' : '') + 'Стартовые курсы · ' + SRC_SHORT[rateSrc] + ' — нажмите «Обновить»';
+    setInfo(
+      (offline ? 'Офлайн · ' : '') + 'Стартовые курсы · ' + SRC_SHORT[rateSrc],
+      'нажмите «Обновить»'
+    );
     return;
   }
-  let s = (offline ? 'Офлайн · ' : '') + SRC_SHORT[rateSrc];
-  if (dateStr) s += ' · ' + dateStr;
-  s += ' · получено ' + relTimeShort(fetched);
-  el.textContent = s;
+  setInfo(
+    (offline ? 'Офлайн · ' : '') + SRC_SHORT[rateSrc] + (dateStr ? ' · ' + dateStr : ''),
+    'получено ' + relTimeShort(fetched)
+  );
 }
 function shouldAutoRefresh() {
   if (!navigator.onLine || ratesLoading) return false;
@@ -1275,9 +1307,11 @@ function migrate() {
   renderCurList();
   renderMain();
   const autoBox = document.getElementById('autoUpd');
-  autoBox.checked = store.get('auto_update') !== '0';
-  autoBox.addEventListener('change', () => {
-    store.set('auto_update', autoBox.checked ? '1' : '0');
+  autoBox.setAttribute('aria-checked', store.get('auto_update') !== '0' ? 'true' : 'false');
+  autoBox.addEventListener('click', () => {
+    const on = autoBox.getAttribute('aria-checked') !== 'true';
+    autoBox.setAttribute('aria-checked', on ? 'true' : 'false');
+    store.set('auto_update', on ? '1' : '0');
   });
   autoRefreshRates();
   } catch (e) {
