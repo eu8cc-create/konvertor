@@ -48,6 +48,7 @@
     --line: #dadce0; --soft: #f1f3f4; --setbg: #f8f9fa;
     --accent: #1a73e8; --accent2: #1967d2; --accent-soft: #e8f0fe;
     --on-accent: #ffffff; --rate-accent: #174ea6;
+    --active-soft: #e8f0fe; --active-text: #174ea6; --active-line: #1a73e8;
     --green: #188038; --orange: #b06000;
     --shadow: 0 6px 24px rgba(20, 40, 80, .12);
     --input-bg: #ffffff;
@@ -58,6 +59,7 @@
     --line: #3c4043; --soft: #2a2e34; --setbg: #262a30;
     --accent: #8ab4f8; --accent2: #669df6; --accent-soft: #2c3a4d;
     --on-accent: #202124; --rate-accent: #8ab4f8;
+    --active-soft: #263447; --active-text: #8ab4f8; --active-line: #8ab4f8;
     --green: #81c995; --orange: #e8a33d;
     --shadow: 0 6px 24px rgba(0, 0, 0, .5);
     --input-bg: #262a30;
@@ -92,9 +94,13 @@
     cursor: pointer; color: var(--muted);
   }
   .tabs button.active {
-    background: linear-gradient(135deg, var(--accent), var(--accent2));
-    border-color: transparent; color: var(--on-accent);
-    box-shadow: 0 2px 10px rgba(26, 115, 232, .35);
+    background: var(--active-soft);
+    border-color: var(--active-soft); color: var(--active-text);
+    box-shadow: none; position: relative;
+  }
+  .tabs button.active::after {
+    content: ''; position: absolute; left: 16px; right: 16px; bottom: 5px;
+    height: 3px; border-radius: 2px; background: var(--active-line);
   }
   .rate-box {
     background: var(--accent-soft);
@@ -111,7 +117,7 @@
   .field label {
     display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600;
   }
-  .input-row { display: flex; align-items: center; gap: 8px; }
+  .input-row { display: flex; align-items: center; gap: 8px; position: relative; }
   .flag {
     min-width: 52px; height: 48px; border-radius: 10px;
     display: flex; align-items: center; justify-content: center;
@@ -124,7 +130,7 @@
   .eur { background: linear-gradient(135deg, #5e35b1, #9c27b0); }
   .cny { background: linear-gradient(135deg, #b06000, #e8710a); }
   input.amount {
-    flex: 1; width: 100%; padding: 14px 12px; font-size: 22px; font-weight: 600;
+    flex: 1; width: 100%; padding: 14px 42px 14px 12px; font-size: 22px; font-weight: 600;
     border: 2px solid var(--line); border-radius: 12px; outline: none; min-width: 0;
     background: var(--input-bg); color: var(--text);
     font-variant-numeric: tabular-nums;
@@ -136,22 +142,39 @@
   input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
   button.copy {
-    min-width: 44px; height: 48px; border-radius: 10px;
-    border: 1px solid var(--line); background: var(--soft);
-    font-size: 18px; cursor: pointer; color: var(--muted);
+    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
+    width: 32px; height: 32px; border: none; border-radius: 8px;
+    background: transparent; color: var(--muted); font-size: 16px; cursor: pointer;
+    display: flex; align-items: center; justify-content: center;
+    opacity: 0; visibility: hidden; pointer-events: none;
   }
-  button.copy:active { transform: scale(.92); }
-  .buttons { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; margin-top: 14px; }
+  .input-row:focus-within button.copy,
+  .input-row input.amount.hot + button.copy {
+    opacity: .7; visibility: visible; pointer-events: auto;
+  }
+  button.copy:active { transform: translateY(-50%) scale(.9); }
+  .rate-bar { display: flex; align-items: center; gap: 8px; margin: -4px 0 12px; }
+  .rate-bar .rate-info { flex: 1; min-width: 0; margin: 0; text-align: left; }
+  button.refresh {
+    flex: 0 0 auto; display: inline-flex; align-items: center; gap: 5px;
+    min-height: 40px; padding: 0 12px; border: none; border-radius: 20px;
+    background: linear-gradient(135deg, var(--accent), var(--accent2));
+    color: var(--on-accent); font-size: 13px; font-weight: 600; cursor: pointer;
+    box-shadow: 0 2px 10px rgba(26, 115, 232, .35); white-space: nowrap;
+  }
+  button.refresh:active { transform: scale(.97); }
+  button.refresh:disabled { opacity: .55; cursor: default; box-shadow: none; }
+  .bottom-actions { display: flex; align-items: center; gap: 8px; margin-top: 14px; }
   button.action {
     padding: 13px; font-size: 15px; font-weight: 600;
     border: none; border-radius: 12px; cursor: pointer;
   }
-  .update { background: linear-gradient(135deg, var(--accent), var(--accent2)); color: var(--on-accent); box-shadow: 0 2px 10px rgba(26, 115, 232, .35); }
-  .update:active { transform: scale(.97); }
-  button.action:disabled { opacity: .55; cursor: default; }
-  .update:disabled { box-shadow: none; }
-  .clear { background: var(--soft); color: var(--text); }
-  .wide { width: 100%; margin-top: 10px; background: var(--soft); color: var(--text); }
+  button.action.clear { flex: 1; min-height: 44px; background: var(--soft); color: var(--text); }
+  button.copy-all {
+    flex: 0 0 auto; border: none; background: transparent; color: var(--muted);
+    font-size: 13px; font-weight: 600; padding: 10px 4px; cursor: pointer; white-space: nowrap;
+  }
+  button.copy-all:active { color: var(--text); }
   .status { text-align: center; font-size: 12px; color: var(--muted); margin-top: 10px; min-height: 16px; }
   .quick { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 12px; }
   .quick button {
@@ -166,7 +189,10 @@
     border-radius: 10px; border: 1px solid var(--line); background: var(--card);
     cursor: pointer; color: var(--muted);
   }
-  .src-seg button.active { background: var(--accent2); border-color: var(--accent2); color: var(--on-accent); }
+  .src-seg button.active {
+    background: var(--active-soft); border-color: var(--active-soft); color: var(--active-text);
+    box-shadow: inset 0 -3px 0 var(--active-line);
+  }
   .rate-info { text-align: center; font-size: 11px; color: var(--muted); margin: -6px 0 12px; min-height: 14px; }
   .rate-info.fresh { color: var(--green); font-weight: 600; }
   .rate-info.stale { color: var(--orange); font-weight: 600; }
@@ -204,9 +230,9 @@
   #viewConv, #viewSet { animation: fadeIn .18s ease; }
   .about { text-align: center; font-size: 11px; color: var(--muted); margin-top: 2px; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-  html[data-font="large"] input.amount { font-size: 28px; padding: 16px 12px; }
+  html[data-font="large"] input.amount { font-size: 28px; padding: 16px 42px 16px 12px; }
   html[data-font="large"] .flag { height: 58px; }
-  html[data-font="large"] button.copy { height: 58px; }
+  html[data-font="large"] button.copy { width: 36px; height: 36px; }
   .toast {
     position: fixed; left: 50%; bottom: 18px; z-index: 50;
     max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: 12px;
@@ -226,6 +252,11 @@
     .src-seg button { font-size: 11px; padding: 8px 2px; }
     .quick button { font-size: 12px; }
     .rate-box { font-size: 13px; }
+    .rate-bar { gap: 6px; }
+    .rate-bar .rate-info { font-size: 10px; }
+    button.refresh { font-size: 12px; padding: 0 10px; min-height: 38px; }
+    button.copy-all { font-size: 12px; }
+    button.action.clear { font-size: 14px; padding: 12px; }
   }
   @media (prefers-reduced-motion: reduce) {
     #viewConv, #viewSet { animation: none; }
@@ -254,25 +285,24 @@
         <div id="rateText"></div>
       </div>
     </div>
-    <div id="rateInfo" class="rate-info"></div>
+    <div class="rate-bar">
+      <div id="rateInfo" class="rate-info"></div>
+      <button class="refresh" id="updateRateBtn">🔄 Обновить</button>
+    </div>
 
     <div id="fields"></div>
 
     <div class="quick" id="quick"></div>
 
-    <div class="buttons">
-      <button class="action update" id="updateRateBtn">🔄 Курсы из сети</button>
+    <div class="bottom-actions">
       <button class="action clear" id="clearBtn">✕ Очистить</button>
+      <button class="copy-all" id="copyAllBtn">⧉ Скопировать всё</button>
     </div>
-    <button class="action wide" id="copyAllBtn">⧉ Скопировать всё</button>
 
     <div class="status" id="status" role="status" aria-live="polite" aria-atomic="true"></div>
   </div>
 
   <div id="viewSet" style="display:none">
-    <h1>⚙ Настройки</h1>
-    <div class="subtitle">Источник, точность и валюты</div>
-
     <div class="set-group">
       <div class="set-title">Источник курсов</div>
       <div class="src-seg" id="srcSeg">
@@ -712,18 +742,18 @@ function updateRateInfo() {
   if (!manual && !fetched) el.classList.add('stale');
   if (!manual && fetched && !offline) el.classList.add((Date.now() - ageBase) < 24 * 3600 * 1000 ? 'fresh' : 'stale');
   if (manual) {
-    let s = (offline ? 'Офлайн • ' : '') + 'Ручной курс: ' + SRC_NAMES[rateSrc];
-    if (manualAt) s += ' • изменён ' + relTime(manualAt);
+    let s = (offline ? 'Офлайн · ' : '') + 'Ручной курс · ' + SRC_NAMES[rateSrc];
+    if (manualAt) s += ' · изменён ' + relTime(manualAt);
     el.textContent = s;
     return;
   }
   if (!fetched) {
-    el.textContent = (offline ? 'Офлайн • ' : '') + 'Стартовые курсы (' + SRC_NAMES[rateSrc] + ') — нажмите «Курсы из сети»';
+    el.textContent = (offline ? 'Офлайн · ' : '') + 'Стартовые курсы · ' + SRC_NAMES[rateSrc] + ' — нажмите «Обновить»';
     return;
   }
-  let s = (offline ? 'Офлайн • сохранённые курсы' : 'Сохранённые курсы') + ': ' + SRC_NAMES[rateSrc];
-  if (dateStr) s += ' на ' + dateStr;
-  s += ' • получено ' + relTime(fetched);
+  let s = (offline ? 'Офлайн · ' : '') + SRC_NAMES[rateSrc];
+  if (dateStr) s += ' · ' + dateStr;
+  s += ' · получено ' + relTime(fetched);
   el.textContent = s;
 }
 function shouldAutoRefresh() {
@@ -1017,9 +1047,11 @@ function updateRatesFromNet() {
   ratesLoading = true;
   const statusEl = document.getElementById('status');
   const btn = document.getElementById('updateRateBtn');
+  const btnLabel = btn ? btn.textContent : '';
   if (btn) {
     btn.disabled = true;
     btn.setAttribute('aria-busy', 'true');
+    btn.textContent = '⏳ Обновляю…';
   }
   const src = rateSrc;
   const manualBefore = store.get(srcKey(src) + 'manual_at') || '';
@@ -1060,6 +1092,7 @@ function updateRatesFromNet() {
       if (btn) {
         btn.disabled = false;
         btn.removeAttribute('aria-busy');
+        btn.textContent = btnLabel || '🔄 Обновить';
       }
       if (rateSrc !== src && !getFetched(rateSrc) && !isManualSource(rateSrc) && navigator.onLine) {
         ensureSourceRates();
