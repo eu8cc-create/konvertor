@@ -43,6 +43,7 @@ def main():
             assert page.locator('#appVersion').inner_text() == APP_VERSION
             assert page.locator('#amt_rub').get_attribute('aria-label') == 'Российские рубли (RUB)'
             assert 'Стартовые курсы' in page.locator('#rateInfo').inner_text()
+            assert page.locator('#quick button').count() == 2
 
             erapi_meta = page.evaluate("""async () => {
                 const realFetch = window.fetch;
@@ -160,6 +161,38 @@ def main():
                 return { handled, converterVisible, again: appBack() };
             }""")
             assert app_back == {'handled': True, 'converterVisible': True, 'again': False}
+
+            chips = page.evaluate("""() => {
+                document.querySelector('#themeChips [data-theme="dark"]').click();
+                document.querySelector('#roundChips [data-dec="4"]').click();
+                const themeDark = document.documentElement.getAttribute('data-theme') === 'dark';
+                const themePressed = document.querySelector('#themeChips [data-theme="dark"]').getAttribute('aria-pressed');
+                const roundPressed = document.querySelector('#roundChips [data-dec="4"]').getAttribute('aria-pressed');
+                return { themeDark, themePressed, roundPressed, stored: store.get('round_dec') };
+            }""")
+            assert chips['themeDark'] is True
+            assert chips['themePressed'] == 'true'
+            assert chips['roundPressed'] == 'true'
+            assert chips['stored'] == '4'
+
+            settings = page.evaluate("""() => {
+                document.getElementById('tabSet').click();
+                const first = document.querySelector('#curList .cur-row.on');
+                const code = first.dataset.code;
+                const before = visible.slice();
+                const drag = first.querySelector('.drag');
+                drag.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
+                const afterMove = visible.slice();
+                const row = document.querySelector('#curList .cur-row.on[data-code="' + code + '"]');
+                const sw = row.querySelector('.switch');
+                const checkedBefore = sw.getAttribute('aria-checked');
+                sw.click();
+                const checkedAfter = document.querySelector('#curList .cur-row[data-code="' + code + '"] .switch').getAttribute('aria-checked');
+                return { before, afterMove, checkedBefore, checkedAfter };
+            }""")
+            assert settings['afterMove'] != settings['before']
+            assert settings['checkedBefore'] == 'true'
+            assert settings['checkedAfter'] == 'false'
 
             manifest = page.evaluate("""async () => {
                 const r = await fetch('manifest.json');
