@@ -13,9 +13,12 @@ $BuildTools = Join-Path $SdkRoot "build-tools\$BuildToolsVersion"
 $AndroidJar = Join-Path $SdkRoot "platforms\$Platform\android.jar"
 $Keystore = Join-Path $AppRoot 'release.keystore'
 $AndroidSource = Join-Path $Root 'android'
+$Bundletool = Join-Path $BuildRoot 'bundletool.jar'
+$MakeModule = Join-Path $Root 'tools\make_aab_module.py'
 $IndexPath = Join-Path $Root 'index.html'
 $IcoPath = Join-Path $Root 'ico.png'
 $ApkOut = Join-Path $Root 'konvertor-rub-byn.apk'
+$AabOut = Join-Path $Root 'konvertor-rub-byn.aab'
 $Dist = Join-Path $Root 'dist'
 
 function Fail([string]$Message) {
@@ -32,11 +35,13 @@ function Get-Sha256File([string]$Path) {
 
 Write-Host '== Converter build =='
 
-foreach ($path in @($IndexPath, $IcoPath, $Keystore, $AndroidJar, $BuildTools, $JdkRoot, $AndroidSource)) {
+foreach ($path in @($IndexPath, $IcoPath, $Keystore, $AndroidJar, $BuildTools, $JdkRoot, $AndroidSource, $Bundletool, $MakeModule)) {
     if (-not (Test-Path -LiteralPath $path)) { Fail "Missing: $path" }
 }
 $javac = Join-Path $JdkRoot 'bin\javac.exe'
-foreach ($path in @($javac, (Join-Path $BuildTools 'aapt2.exe'), (Join-Path $BuildTools 'aapt.exe'), (Join-Path $BuildTools 'zipalign.exe'), (Join-Path $BuildTools 'apksigner.bat'), (Join-Path $BuildTools 'd8.bat'))) {
+$java = Join-Path $JdkRoot 'bin\java.exe'
+$jarsigner = Join-Path $JdkRoot 'bin\jarsigner.exe'
+foreach ($path in @($javac, $java, $jarsigner, (Join-Path $BuildTools 'aapt2.exe'), (Join-Path $BuildTools 'aapt.exe'), (Join-Path $BuildTools 'zipalign.exe'), (Join-Path $BuildTools 'apksigner.bat'), (Join-Path $BuildTools 'd8.bat'))) {
     if (-not (Test-Path -LiteralPath $path)) { Fail "Missing tool: $path" }
 }
 $env:JAVA_HOME = $JdkRoot
@@ -130,12 +135,17 @@ $baseApk = Join-Path $AppRoot 'base.apk'
 $unsigned = Join-Path $AppRoot 'unsigned.apk'
 $aligned = Join-Path $AppRoot 'aligned.apk'
 $signed = Join-Path $AppRoot 'konvertor-rub-byn.apk'
+$protoRes = Join-Path $AppRoot 'proto-res.zip'
+$protoApk = Join-Path $AppRoot 'base-proto.apk'
+$moduleZip = Join-Path $AppRoot 'base-module.zip'
+$unsignedAab = Join-Path $AppRoot 'unsigned.aab'
+$signedAab = Join-Path $AppRoot 'konvertor-rub-byn.aab'
 $gen = Join-Path $AppRoot 'gen'
 $classes = Join-Path $AppRoot 'classes'
 $dexDir = Join-Path $AppRoot 'dex'
 $dex = Join-Path $dexDir 'classes.dex'
 
-Remove-Item -Force -ErrorAction SilentlyContinue $compiled, $baseApk, $unsigned, $aligned
+Remove-Item -Force -ErrorAction SilentlyContinue $compiled, $baseApk, $unsigned, $aligned, $protoRes, $protoApk, $moduleZip, $unsignedAab, $signedAab
 Remove-Item -Recurse -Force -ErrorAction SilentlyContinue $gen, $classes
 New-Item -ItemType Directory -Force -Path $gen, $classes, $dexDir | Out-Null
 Remove-Item -Force -ErrorAction SilentlyContinue $dex
@@ -205,15 +215,41 @@ if ($badging -notmatch "targetSdkVersion:'$targetSdk'") { Fail 'APK targetSdk mi
 if ($badging -notmatch "sdkVersion:'$minSdk'") { Fail 'APK minSdk mismatch' }
 if ($badging -notmatch 'application-label:') { Fail 'APK label missing' }
 
+Write-Host 'Building AAB...'
+& $aapt2 compile --dir (Join-Path $AppRoot 'res') -o $protoRes
+Check-Exit 'aapt2 compile (proto)'
+& $aapt2 link --proto-format -o $protoApk -I $AndroidJar --manifest (Join-Path $AppRoot 'AndroidManifest.xml') -A $assets --min-sdk-version $minSdk --target-sdk-version $targetSdk $protoRes
+Check-Exit 'aapt2 link (proto)'
+& python $MakeModule $protoApk $dex $moduleZip
+Check-Exit 'AAB module'
+& $java -jar $Bundletool build-bundle --modules=$moduleZip --output=$unsignedAab --overwrite
+Check-Exit 'bundletool build-bundle'
+& $jarsigner -keystore $Keystore -storepass $env:KEYSTORE_PASS -keypass $keyPass -sigalg SHA256withRSA -digestalg SHA-256 $unsignedAab konvertor
+Check-Exit 'jarsigner sign (AAB)'
+& $jarsigner -verify $unsignedAab
+Check-Exit 'jarsigner verify (AAB)'
+& $java -jar $Bundletool validate --bundle=$unsignedAab
+Check-Exit 'bundletool validate'
+Copy-Item -Force -LiteralPath $unsignedAab -Destination $signedAab
+
 New-Item -ItemType Directory -Force -Path $Dist | Out-Null
 $distApk = Join-Path $Dist ("konvertor-rub-byn-$versionName.apk")
+$distAab = Join-Path $Dist ("konvertor-rub-byn-$versionName.aab")
 Copy-Item -Force -LiteralPath $signed -Destination $distApk
 Copy-Item -Force -LiteralPath $signed -Destination $ApkOut
+Copy-Item -Force -LiteralPath $signedAab -Destination $distAab
+Copy-Item -Force -LiteralPath $signedAab -Destination $AabOut
 $apkHash = Get-Sha256File $ApkOut
-Set-Content -Encoding ASCII -LiteralPath (Join-Path $Dist 'SHA256SUMS.txt') -Value "$apkHash  konvertor-rub-byn.apk"
+$aabHash = Get-Sha256File $AabOut
+Set-Content -Encoding ASCII -LiteralPath (Join-Path $Dist 'SHA256SUMS.txt') -Value @(
+    "$apkHash  konvertor-rub-byn.apk"
+    "$aabHash  konvertor-rub-byn.aab"
+)
 
 Write-Host ''
 Write-Host 'BUILD OK'
 Write-Host "APK: $ApkOut"
+Write-Host "AAB: $AabOut"
 Write-Host "Dist: $distApk"
-Write-Host "SHA256: $apkHash"
+Write-Host "SHA256 APK: $apkHash"
+Write-Host "SHA256 AAB: $aabHash"
