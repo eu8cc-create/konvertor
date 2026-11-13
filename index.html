@@ -117,13 +117,13 @@
   }
   .rate-box b { color: var(--rate-accent); }
   .rate-note { margin-top: 4px; font-size: 11px; color: var(--orange); font-weight: 600; }
-  .field { margin-bottom: 10px; }
+  .field { margin-bottom: 8px; }
   .field label {
-    display: block; font-size: 13px; color: var(--muted); margin-bottom: 6px; font-weight: 600;
+    display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600;
   }
   .input-row { display: flex; align-items: center; gap: 8px; position: relative; }
   .flag {
-    min-width: 52px; height: 48px; border-radius: 10px;
+    min-width: 48px; height: 44px; border-radius: 10px;
     display: flex; align-items: center; justify-content: center;
     font-weight: bold; font-size: 15px; color: var(--text);
     background: var(--soft); border: 1px solid var(--line);
@@ -136,7 +136,7 @@
   .eur { --flag-color: #9c27b0; }
   .cny { --flag-color: #b06000; }
   input.amount {
-    flex: 1; width: 100%; padding: 14px 42px 14px 12px; font-size: 22px; font-weight: 600;
+    flex: 1; width: 100%; padding: 12px 42px 12px 12px; font-size: 22px; font-weight: 600;
     border: 2px solid var(--line); border-radius: 12px; outline: none; min-width: 0;
     background: var(--input-bg); color: var(--text);
     font-variant-numeric: tabular-nums;
@@ -174,7 +174,7 @@
     min-height: 40px; padding: 0 12px; border: none; border-radius: 20px;
     background: linear-gradient(135deg, var(--accent), var(--accent2));
     color: var(--on-accent); font-size: 13px; font-weight: 600; cursor: pointer;
-    box-shadow: 0 2px 10px rgba(26, 115, 232, .35); white-space: nowrap;
+    box-shadow: 0 1px 2px rgba(0, 0, 0, .25); white-space: nowrap;
   }
   button.refresh:active { transform: scale(.97); }
   button.refresh:disabled { opacity: .55; cursor: default; box-shadow: none; }
@@ -182,15 +182,17 @@
   .secondary-actions { display: flex; justify-content: flex-end; gap: 12px; margin: -2px 0 10px; }
   button.mini {
     display: inline-flex; align-items: center; gap: 5px;
-    border: none; background: transparent; color: var(--muted);
-    font-size: 12px; font-weight: 600; padding: 6px 2px; cursor: pointer; white-space: nowrap;
+    border: 1px solid var(--line); border-radius: 9px;
+    background: var(--card); color: var(--muted);
+    font-size: 12px; font-weight: 600; padding: 6px 9px; cursor: pointer; white-space: nowrap;
   }
-  button.mini:active { color: var(--text); }
+  button.mini:active { background: var(--soft); color: var(--text); }
   button.mini .icon { width: 15px; height: 15px; }
   .status { text-align: center; font-size: 12px; color: var(--muted); margin-top: 10px; min-height: 16px; }
   .quick { display: flex; gap: 8px; flex-wrap: wrap; align-items: center; margin-top: 12px; }
   .quick-label { font-size: 12px; color: var(--muted); }
   body.editing #quick { display: none; }
+  body.editing #convHead, body.editing .secondary-actions { display: none; }
   .quick button {
     flex: 1 1 72px; max-width: 140px; min-height: 44px; padding: 8px; font-size: 13px;
     border-radius: 20px; border: 1px solid var(--line); background: var(--card); color: var(--text);
@@ -209,13 +211,22 @@
     box-shadow: inset 0 -3px 0 var(--active-line);
   }
   .rate-info { text-align: center; font-size: 11px; color: var(--muted); margin: -6px 0 12px; min-height: 14px; }
-  .rate-info.fresh { color: var(--green); font-weight: 600; }
-  .rate-info.stale { color: var(--orange); font-weight: 600; }
-  .rate-info.manual { color: var(--orange); font-weight: 600; }
-  .rate-info.off { color: var(--orange); font-weight: 600; }
-  .auto-row { display: flex; gap: 8px; align-items: center; justify-content: center; font-size: 13px; color: var(--muted); margin: 8px 0 2px; }
+  .rate-info.fresh { color: var(--muted); }
+  .rate-info.fresh .rate-main { color: var(--text); }
+  .rate-info.stale { color: var(--orange); }
+  .rate-info.manual { color: var(--orange); }
+  .rate-info.off { color: var(--orange); }
+  .rate-info .rate-main::before {
+    content: ''; display: inline-block; width: 7px; height: 7px; border-radius: 50%;
+    margin-right: 6px; vertical-align: 1px; background: var(--muted);
+  }
+  .rate-info.fresh .rate-main::before { background: var(--green); }
+  .rate-info.stale .rate-main::before,
+  .rate-info.manual .rate-main::before,
+  .rate-info.off .rate-main::before { background: var(--orange); }
+  .auto-row { display: flex; gap: 8px; align-items: center; justify-content: center; font-size: 13px; color: var(--muted); margin: 6px 0 2px; }
   .auto-row span { font-size: 13px; }
-  .set-group { background: var(--setbg); border-radius: 12px; padding: 12px; margin-bottom: 12px; }
+  .set-group { background: var(--setbg); border-radius: 12px; padding: 10px; margin-bottom: 10px; }
   .set-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
   details.set-group > summary {
     cursor: pointer; list-style: none; display: flex; align-items: center;
@@ -227,12 +238,8 @@
   }
   details.set-group[open] > summary { margin-bottom: 6px; }
   details.set-group[open] > summary::after { transform: rotate(180deg); }
-  .set-group select {
-    width: 100%; min-height: 44px; padding: 10px; font-size: 15px; margin-top: 8px;
-    border: 1px solid var(--line); border-radius: 8px; background: var(--card); color: var(--text);
-  }
   .set-group .note { font-size: 11px; color: var(--muted); margin-top: 6px; }
-  .chips { display: flex; gap: 6px; margin-top: 8px; }
+  .chips { display: flex; gap: 6px; margin-top: 6px; }
   .chips button {
     flex: 1; min-height: 40px; padding: 8px 4px; border: 1px solid var(--line);
     border-radius: 10px; background: var(--card); color: var(--muted);
@@ -248,7 +255,12 @@
     flex: 1; min-width: 0; font-size: 13px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
+  .cur-row .ccode {
+    flex: 0 0 auto; min-width: 30px; text-align: right;
+    font-size: 11px; font-weight: 700; color: var(--muted);
+  }
   .cur-row.off .cname { color: var(--muted); opacity: .55; }
+  .cur-row.off .ccode { opacity: .55; }
   button.drag {
     width: 44px; height: 44px; flex: 0 0 44px; border: none; border-radius: 8px;
     background: transparent; color: var(--muted); font-size: 18px; cursor: grab;
@@ -282,8 +294,8 @@
   #viewConv, #viewSet { animation: fadeIn .18s ease; }
   .about { text-align: center; font-size: 11px; color: var(--muted); margin-top: 2px; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-  html[data-font="large"] input.amount { font-size: 28px; padding: 16px 42px 16px 12px; }
-  html[data-font="large"] .flag { height: 58px; }
+  html[data-font="large"] input.amount { font-size: 28px; padding: 14px 42px 14px 12px; }
+  html[data-font="large"] .flag { height: 52px; }
   html[data-font="large"] button.copy { width: 36px; height: 36px; }
   .toast {
     position: fixed; left: 50%; bottom: 18px; z-index: 50;
@@ -359,7 +371,7 @@
       <div class="src-seg" id="srcSeg">
         <button data-src="erapi" class="active"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><circle cx="12" cy="12" r="9"/><path d="M3 12h18M12 3c2.5 2.5 4 5.7 4 9s-1.5 6.5-4 9c-2.5-2.5-4-5.7-4-9s1.5-6.5 4-9z"/></svg>Рынок</button>
         <button data-src="nbrb" aria-label="Национальный банк Республики Беларусь"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18M12 2 3 8h18l-9-6z"/></svg>НБРБ</button>
-        <button data-src="cbr" aria-label="Центральный банк Российской Федерации"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 21h18M5 21V10M9 21V10M15 21V10M19 21V10M3 10l9-7 9 7H3z"/></svg>ЦБ РФ</button>
+        <button data-src="cbr" aria-label="Центральный банк Российской Федерации"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l3 3v17H6z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>ЦБ РФ</button>
       </div>
       <div class="auto-row"><button class="switch" id="autoUpd" type="button" role="switch" aria-checked="true" aria-label="Обновлять курсы при запуске"></button><span>Обновлять курсы при запуске</span></div>
     </div>
@@ -371,10 +383,10 @@
         <button type="button" data-theme="light">Светлая</button>
         <button type="button" data-theme="dark">Тёмная</button>
       </div>
-      <select id="fontSel" aria-label="Размер шрифта">
-        <option value="normal">Обычный шрифт</option>
-        <option value="large">Крупный шрифт</option>
-      </select>
+      <div class="chips" id="fontChips" role="group" aria-label="Размер шрифта">
+        <button type="button" data-font="normal" class="active">Обычный</button>
+        <button type="button" data-font="large">Крупный</button>
+      </div>
       <div class="auto-row"><button class="switch" id="headBox" type="button" role="switch" aria-checked="true" aria-label="Показывать сводку курсов"></button><span>Показывать сводку курсов</span></div>
     </div>
 
@@ -414,11 +426,11 @@
 <script>
 // ---------- Справочник валют ----------
 const CURS = {
-  rub: { sym: '₽', cls: 'rub', flag: '🇷🇺', name: 'Российские рубли (RUB)', short: 'Российский рубль · RUB', presets: [100, 1000] },
-  byn: { sym: 'Br', cls: 'byn', flag: '🇧🇾', name: 'Белорусские рубли (BYN)', short: 'Белорусский рубль · BYN', presets: [10, 100] },
-  usd: { sym: '$', cls: 'usd', flag: '🇺🇸', name: 'Доллары США (USD)', short: 'Доллар США · USD', presets: [1, 10] },
-  eur: { sym: '€', cls: 'eur', flag: '🇪🇺', name: 'Евро (EUR)', short: 'Евро · EUR', presets: [1, 10] },
-  cny: { sym: '¥', cls: 'cny', flag: '🇨🇳', name: 'Юани (CNY)', short: 'Юань · CNY', presets: [10, 100] }
+  rub: { sym: '₽', cls: 'rub', flag: '🇷🇺', name: 'Российские рубли (RUB)', short: 'Российский рубль', presets: [100, 1000] },
+  byn: { sym: 'Br', cls: 'byn', flag: '🇧🇾', name: 'Белорусские рубли (BYN)', short: 'Белорусский рубль', presets: [10, 100] },
+  usd: { sym: '$', cls: 'usd', flag: '🇺🇸', name: 'Доллары США (USD)', short: 'Доллар США', presets: [1, 10] },
+  eur: { sym: '€', cls: 'eur', flag: '🇪🇺', name: 'Евро (EUR)', short: 'Евро', presets: [1, 10] },
+  cny: { sym: '¥', cls: 'cny', flag: '🇨🇳', name: 'Юани (CNY)', short: 'Юань', presets: [10, 100] }
 };
 const ALL = ['rub', 'byn', 'usd', 'eur', 'cny'];
 const DEF_RATES = { byn: 0.0364, usd: 82.7, eur: 91.9, cny: 12.4 }; // стартовые, 13.11.2026
@@ -428,7 +440,7 @@ const FETCH_TIMEOUT = 15000;
 const MAX_AMOUNT = 1e15;
 const AUTO_REFRESH_MS = 60 * 60 * 1000;
 const AUTO_CHECK_MS = 15 * 60 * 1000;
-const APP_VERSION = '1.2.3';
+const APP_VERSION = '1.2.4';
 const COPY_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 
 // ---------- Хранилище: localStorage + нативный мост Prefs ----------
@@ -498,12 +510,28 @@ function initTheme() {
 function applyFont() {
   document.documentElement.setAttribute('data-font', store.get('font') === 'large' ? 'large' : 'normal');
 }
+function syncFontChips() {
+  const box = document.getElementById('fontChips');
+  if (!box) return;
+  const current = store.get('font') === 'large' ? 'large' : 'normal';
+  box.querySelectorAll('button').forEach((b) => {
+    const on = b.dataset.font === current;
+    b.classList.toggle('active', on);
+    b.setAttribute('aria-pressed', on ? 'true' : 'false');
+  });
+}
 function initFont() {
   applyFont();
-  const sel = document.getElementById('fontSel');
-  if (!sel) return;
-  sel.value = store.get('font') || 'normal';
-  sel.addEventListener('change', () => { store.set('font', sel.value); applyFont(); });
+  const box = document.getElementById('fontChips');
+  if (!box) return;
+  syncFontChips();
+  box.addEventListener('click', (e) => {
+    const b = e.target.closest ? e.target.closest('button') : null;
+    if (!b || !b.dataset.font) return;
+    store.set('font', b.dataset.font);
+    applyFont();
+    syncFontChips();
+  });
 }
 function initHead() {
   applyHead();
@@ -1028,6 +1056,9 @@ function renderCurList() {
     const nm = document.createElement('div');
     nm.className = 'cname';
     nm.textContent = m.flag + ' ' + m.short;
+    const cd = document.createElement('span');
+    cd.className = 'ccode';
+    cd.textContent = code.toUpperCase();
     const drag = document.createElement('button');
     drag.className = 'drag';
     drag.type = 'button';
@@ -1051,6 +1082,7 @@ function renderCurList() {
     tg.setAttribute('aria-label', (on ? 'Скрыть ' : 'Показать ') + m.name);
     tg.addEventListener('click', () => toggleCur(code));
     row.appendChild(nm);
+    row.appendChild(cd);
     row.appendChild(drag);
     row.appendChild(tg);
     box.appendChild(row);
