@@ -1060,6 +1060,9 @@ function updateRatesFromNet() {
         btn.disabled = false;
         btn.removeAttribute('aria-busy');
       }
+      if (rateSrc !== src && !getFetched(rateSrc) && !isManualSource(rateSrc) && navigator.onLine) {
+        ensureSourceRates();
+      }
       return result;
     });
 }
