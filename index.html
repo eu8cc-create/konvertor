@@ -736,6 +736,7 @@ function autoRefreshRates() {
   if (store.get('auto_update') === '0') return;
   if (shouldAutoRefresh()) updateRatesFromNet();
 }
+window.autoRefreshRates = autoRefreshRates;
 function ensureSourceRates() {
   if (!navigator.onLine || ratesLoading) return;
   if (isManualSource(rateSrc)) return;
