@@ -12,6 +12,7 @@ $SdkRoot = Join-Path $BuildRoot 'sdk'
 $BuildTools = Join-Path $SdkRoot "build-tools\$BuildToolsVersion"
 $AndroidJar = Join-Path $SdkRoot "platforms\$Platform\android.jar"
 $Keystore = Join-Path $AppRoot 'release.keystore'
+$AndroidSource = Join-Path $Root 'android'
 $IndexPath = Join-Path $Root 'index.html'
 $IcoPath = Join-Path $Root 'ico.png'
 $ApkOut = Join-Path $Root 'konvertor-rub-byn.apk'
@@ -31,7 +32,7 @@ function Get-Sha256File([string]$Path) {
 
 Write-Host '== Converter build =='
 
-foreach ($path in @($IndexPath, $IcoPath, $Keystore, $AndroidJar, $BuildTools, $JdkRoot)) {
+foreach ($path in @($IndexPath, $IcoPath, $Keystore, $AndroidJar, $BuildTools, $JdkRoot, $AndroidSource)) {
     if (-not (Test-Path -LiteralPath $path)) { Fail "Missing: $path" }
 }
 $javac = Join-Path $JdkRoot 'bin\javac.exe'
@@ -50,7 +51,16 @@ $manifestJson = Get-Content -Raw -Encoding UTF8 -LiteralPath $manifestJsonPath |
 if (-not $manifestJson.name) { Fail 'manifest.json: missing name' }
 if (-not (Test-Path -LiteralPath (Join-Path $Root $manifestJson.icons[0].src))) { Fail 'manifest.json: icon file missing' }
 
+Write-Host 'Syncing Android sources...'
+Copy-Item -Force -LiteralPath (Join-Path $AndroidSource 'AndroidManifest.xml') -Destination (Join-Path $AppRoot 'AndroidManifest.xml')
+Remove-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $AppRoot 'java'), (Join-Path $AppRoot 'res')
+Copy-Item -Recurse -Force -LiteralPath (Join-Path $AndroidSource 'java') -Destination (Join-Path $AppRoot 'java')
+Copy-Item -Recurse -Force -LiteralPath (Join-Path $AndroidSource 'res') -Destination (Join-Path $AppRoot 'res')
+
 $manifestText = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $AppRoot 'AndroidManifest.xml')
+$stringsText = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $AppRoot 'res\values\strings.xml')
+if ($stringsText -notmatch 'name="app_name"') { Fail 'strings.xml: app_name missing' }
+if ($manifestText -notmatch 'android:label="@string/app_name"') { Fail 'AndroidManifest.xml: label must use @string/app_name' }
 $mc = [regex]::Match($manifestText, 'android:versionCode="(\d+)"')
 $mn = [regex]::Match($manifestText, 'android:versionName="([^"]+)"')
 $mt = [regex]::Match($manifestText, 'android:targetSdkVersion="(\d+)"')
