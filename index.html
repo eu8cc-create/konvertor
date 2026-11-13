@@ -7,6 +7,35 @@
 <title>Конвертер валют</title>
 <link rel="manifest" href="manifest.json">
 <meta id="themeColor" name="theme-color" content="#1a73e8">
+<link rel="apple-touch-icon" href="ico-192.png">
+<script>
+(function () {
+  try {
+    var t = 'auto';
+    try {
+      var v = localStorage.getItem('theme');
+      if (v === null && window.Prefs) v = Prefs.get('theme');
+      if (v) t = v;
+    } catch (e) {}
+    var dark = t === 'dark';
+    if (t === 'auto') {
+      try { dark = !!(window.matchMedia && matchMedia('(prefers-color-scheme: dark)').matches); } catch (e) {}
+    }
+    document.documentElement.setAttribute('data-theme', dark ? 'dark' : 'light');
+    var m = document.getElementById('themeColor');
+    if (m) m.setAttribute('content', dark ? '#121418' : '#1a73e8');
+  } catch (e) {}
+  function fatal() {
+    var f = document.getElementById('fatal');
+    if (f) {
+      f.textContent = 'Ошибка приложения. Перезапустите его.';
+      f.style.display = 'block';
+    }
+  }
+  window.addEventListener('error', function (e) { if (e && e.message) fatal(); });
+  window.addEventListener('unhandledrejection', fatal);
+})();
+</script>
 <meta name="mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-capable" content="yes">
 <meta name="apple-mobile-web-app-status-bar-style" content="default">
@@ -186,6 +215,12 @@
     transform: translate(-50%, 12px); transition: opacity .18s ease, transform .18s ease;
   }
   .toast.show { opacity: 1; transform: translate(-50%, 0); }
+  .fatal {
+    display: none; position: fixed; top: 12px; left: 50%; transform: translateX(-50%);
+    z-index: 100; max-width: calc(100vw - 32px); padding: 10px 16px;
+    border-radius: 12px; background: #b00020; color: #fff;
+    font-size: 13px; font-weight: 600; text-align: center;
+  }
   @media (max-width: 360px) {
     .tabs button { font-size: 13px; padding: 10px 5px; }
     .src-seg button { font-size: 11px; padding: 8px 2px; }
@@ -293,6 +328,7 @@
 </main>
 
 <div id="toast" class="toast" role="status" aria-live="polite"></div>
+<div id="fatal" class="fatal" role="alert" aria-live="assertive"></div>
 
 <script>
 // ---------- Справочник валют ----------
@@ -308,7 +344,9 @@ const DEF_RATES = { byn: 0.0364, usd: 82.7, eur: 91.9, cny: 12.4 }; // стар�
 const SRC_NAMES = { erapi: 'Рынок (er-api)', nbrb: 'Нацбанк РБ', cbr: 'ЦБ РФ' };
 const FETCH_TIMEOUT = 15000;
 const MAX_AMOUNT = 1e15;
-const APP_VERSION = '1.1.0';
+const AUTO_REFRESH_MS = 60 * 60 * 1000;
+const AUTO_CHECK_MS = 15 * 60 * 1000;
+const APP_VERSION = '1.2.0';
 
 // ---------- Хранилище: localStorage + нативный мост Prefs ----------
 const store = {
@@ -327,6 +365,7 @@ const store = {
 function srcKey(name) { return 'src_' + name + '_'; }
 function isManualSource(name) { return store.get(srcKey(name) + 'manual') === '1'; }
 function getFetched(name) { return parseInt(store.get(srcKey(name) + 'fetched') || '0', 10); }
+function getRateAt(name) { return parseInt(store.get(srcKey(name) + 'rate_at') || '0', 10); }
 
 // ---------- Тема оформления ----------
 function applyTheme() {
@@ -387,6 +426,7 @@ let rateSrc = store.get('rate_src') || 'erapi';
 if (!SRC_NAMES[rateSrc]) rateSrc = 'erapi';
 let visible = loadVisible();
 let lastEdited = 'rub';
+let ratesLoading = false;
 
 function loadVisible() {
   try {
@@ -660,15 +700,17 @@ function relTime(ts) {
 function updateRateInfo() {
   const el = document.getElementById('rateInfo');
   const fetched = getFetched(rateSrc);
+  const rateAt = getRateAt(rateSrc);
   const dateStr = store.get(srcKey(rateSrc) + 'date') || '';
   const manual = isManualSource(rateSrc);
   const manualAt = parseInt(store.get(srcKey(rateSrc) + 'manual_at') || '0', 10);
   const offline = !navigator.onLine;
+  const ageBase = rateAt > 0 ? rateAt : fetched;
   el.classList.remove('fresh', 'stale', 'manual', 'off');
   if (offline) el.classList.add('off');
   if (manual) el.classList.add('manual');
   if (!manual && !fetched) el.classList.add('stale');
-  if (!manual && fetched && !offline) el.classList.add((Date.now() - fetched) < 24 * 3600 * 1000 ? 'fresh' : 'stale');
+  if (!manual && fetched && !offline) el.classList.add((Date.now() - ageBase) < 24 * 3600 * 1000 ? 'fresh' : 'stale');
   if (manual) {
     let s = (offline ? 'Офлайн • ' : '') + 'Ручной курс: ' + SRC_NAMES[rateSrc];
     if (manualAt) s += ' • изменён ' + relTime(manualAt);
@@ -681,11 +723,42 @@ function updateRateInfo() {
   }
   let s = (offline ? 'Офлайн • сохранённые курсы' : 'Сохранённые курсы') + ': ' + SRC_NAMES[rateSrc];
   if (dateStr) s += ' на ' + dateStr;
-  s += ' • обновлено ' + relTime(fetched);
+  s += ' • получено ' + relTime(fetched);
   el.textContent = s;
 }
-window.addEventListener('online', updateRateInfo);
+function shouldAutoRefresh() {
+  if (!navigator.onLine || ratesLoading) return false;
+  if (isManualSource(rateSrc)) return false;
+  const fetched = getFetched(rateSrc);
+  return !fetched || (Date.now() - fetched) > AUTO_REFRESH_MS;
+}
+function autoRefreshRates() {
+  if (store.get('auto_update') === '0') return;
+  if (shouldAutoRefresh()) updateRatesFromNet();
+}
+function ensureSourceRates() {
+  if (!navigator.onLine || ratesLoading) return;
+  if (isManualSource(rateSrc)) return;
+  if (!getFetched(rateSrc)) updateRatesFromNet();
+}
+window.addEventListener('online', () => {
+  updateRateInfo();
+  if (!getFetched(rateSrc)) ensureSourceRates();
+  else autoRefreshRates();
+});
 window.addEventListener('offline', updateRateInfo);
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden) return;
+  updateRateInfo();
+  if (!getFetched(rateSrc)) ensureSourceRates();
+  else autoRefreshRates();
+});
+setInterval(updateRateInfo, 60 * 1000);
+setInterval(() => {
+  updateRateInfo();
+  if (!getFetched(rateSrc)) ensureSourceRates();
+  else autoRefreshRates();
+}, AUTO_CHECK_MS);
 
 // ---------- Вкладки ----------
 document.getElementById('tabConv').addEventListener('click', () => showTab(true));
@@ -697,6 +770,15 @@ function showTab(conv) {
   document.getElementById('viewSet').style.display = conv ? 'none' : '';
   try { window.scrollTo(0, 0); } catch (e) {}
 }
+function appBack() {
+  const set = document.getElementById('viewSet');
+  if (set && set.style.display !== 'none') {
+    showTab(true);
+    return true;
+  }
+  return false;
+}
+window.appBack = appBack;
 
 // ---------- Настройки: источник ----------
 function setSrcUI() {
@@ -714,11 +796,12 @@ document.querySelectorAll('#srcSeg button').forEach((b) => {
 });
 function applySourceRates() {
   // применить сохранённые курсы источника (работает и без интернета)
-  const r = getRates();
   syncManual();
   updateRateText();
   recalc();
   updateRateInfo();
+  if (!getFetched(rateSrc)) ensureSourceRates();
+  else autoRefreshRates();
 }
 
 // ---------- Настройки: округление ----------
@@ -836,7 +919,11 @@ function fetchErApi() {
     })
     .then((data) => {
       if (!(data && data.rates && data.rates.BYN && data.rates.USD && data.rates.EUR && data.rates.CNY)) throw new Error('Нет курсов');
-      return { byn: data.rates.BYN, usd: 1 / data.rates.USD, eur: 1 / data.rates.EUR, cny: 1 / data.rates.CNY, dateStr: '' };
+      const raw = data.time_last_update_utc || '';
+      const stamp = raw ? Date.parse(raw) : 0;
+      const rateAt = isFinite(stamp) ? stamp : 0;
+      const dateStr = rateAt ? new Date(rateAt).toLocaleDateString('ru-RU') : '';
+      return { byn: data.rates.BYN, usd: 1 / data.rates.USD, eur: 1 / data.rates.EUR, cny: 1 / data.rates.CNY, dateStr: dateStr, rateAt: rateAt };
     });
 }
 function fetchNBRB() {
@@ -855,13 +942,16 @@ function fetchNBRB() {
       }
       if (!rub || !usd || !eur || !cny) throw new Error('Нет курсов');
       const byn = rub.Cur_OfficialRate / rub.Cur_Scale;
-      const dateStr = rub.Date ? new Date(rub.Date).toLocaleDateString('ru-RU') : '';
+      const dt = rub.Date ? new Date(rub.Date) : null;
+      const rateAt = dt && !isNaN(dt.getTime()) ? dt.getTime() : 0;
+      const dateStr = rateAt ? dt.toLocaleDateString('ru-RU') : '';
       return {
         byn: byn,
         usd: (usd.Cur_OfficialRate / usd.Cur_Scale) / byn,
         eur: (eur.Cur_OfficialRate / eur.Cur_Scale) / byn,
         cny: (cny.Cur_OfficialRate / cny.Cur_Scale) / byn,
-        dateStr: dateStr
+        dateStr: dateStr,
+        rateAt: rateAt
       };
     });
 }
@@ -874,18 +964,19 @@ function fetchCBR() {
     .then((data) => {
       const V = (data && data.Valute) || {};
       if (!V.USD || !V.BYN || !V.EUR || !V.CNY) throw new Error('Нет курсов');
-      const dateStr = data.Date ? new Date(data.Date).toLocaleDateString('ru-RU') : '';
+      const dt = data.Date ? new Date(data.Date) : null;
+      const rateAt = dt && !isNaN(dt.getTime()) ? dt.getTime() : 0;
+      const dateStr = rateAt ? dt.toLocaleDateString('ru-RU') : '';
       return {
         byn: V.BYN.Nominal / V.BYN.Value,
         usd: V.USD.Value / V.USD.Nominal,
         eur: V.EUR.Value / V.EUR.Nominal,
         cny: V.CNY.Value / V.CNY.Nominal,
-        dateStr: dateStr
+        dateStr: dateStr,
+        rateAt: rateAt
       };
     });
 }
-
-let ratesLoading = false;
 
 function withTimeout(promise, ms) {
   return new Promise((resolve, reject) => {
@@ -944,6 +1035,7 @@ function updateRatesFromNet() {
       }
       saveRatesFor(src, { byn: r.byn, usd: r.usd, eur: r.eur, cny: r.cny });
       store.set(srcKey(src) + 'date', r.dateStr || '');
+      store.set(srcKey(src) + 'rate_at', String(r.rateAt || 0));
       store.set(srcKey(src) + 'fetched', String(Date.now()));
       store.set(srcKey(src) + 'manual', '');
       store.set(srcKey(src) + 'manual_at', '');
@@ -993,6 +1085,7 @@ function migrate() {
   if (f) store.set(srcKey(rateSrc) + 'fetched', f);
 }
 (function init() {
+  try {
   const verEl = document.getElementById('appVersion');
   if (verEl) verEl.textContent = APP_VERSION;
   migrate();
@@ -1008,10 +1101,13 @@ function migrate() {
   autoBox.addEventListener('change', () => {
     store.set('auto_update', autoBox.checked ? '1' : '0');
   });
-  const fetched = parseInt(store.get(srcKey(rateSrc) + 'fetched') || '0', 10);
-  const stale = !fetched || (Date.now() - fetched) > 60 * 60 * 1000;
-  if (autoBox.checked && stale && navigator.onLine && !isManualSource(rateSrc)) {
-    updateRatesFromNet();
+  autoRefreshRates();
+  } catch (e) {
+    const fatal = document.getElementById('fatal');
+    if (fatal) {
+      fatal.textContent = 'Ошибка приложения. Перезапустите его.';
+      fatal.style.display = 'block';
+    }
   }
 })();
 

@@ -1,0 +1,199 @@
+import functools
+import http.server
+import pathlib
+import sys
+import threading
+import traceback
+
+from playwright.sync_api import sync_playwright
+
+ROOT = pathlib.Path(__file__).resolve().parents[1]
+
+
+class Handler(http.server.SimpleHTTPRequestHandler):
+    def log_message(self, *args):
+        pass
+
+
+def start_server():
+    handler = functools.partial(Handler, directory=str(ROOT))
+    server = http.server.ThreadingHTTPServer(('127.0.0.1', 0), handler)
+    thread = threading.Thread(target=server.serve_forever, daemon=True)
+    thread.start()
+    return server
+
+
+def main():
+    server = start_server()
+    base = 'http://127.0.0.1:%d/index.html' % server.server_address[1]
+    try:
+        with sync_playwright() as p:
+            browser = p.chromium.launch(headless=True)
+            context = browser.new_context(viewport={'width': 1000, 'height': 700})
+            context.add_init_script("try { localStorage.setItem('auto_update', '0'); } catch (e) {}")
+            page = context.new_page()
+            page_errors = []
+            page.on('pageerror', lambda e: page_errors.append(str(e)))
+            page.goto(base, wait_until='load')
+            page.wait_for_function("() => !!document.getElementById('appVersion')")
+
+            assert page.title() == 'Конвертер валют'
+            assert page.locator('#appVersion').inner_text() == '1.2.0'
+            assert page.locator('#amt_rub').get_attribute('aria-label') == 'Российские рубли (RUB)'
+            assert 'Стартовые курсы' in page.locator('#rateInfo').inner_text()
+
+            erapi_meta = page.evaluate("""async () => {
+                const realFetch = window.fetch;
+                window.fetch = () => Promise.resolve({ ok: true, status: 200, json: async () => ({
+                    rates: { BYN: 0.0364, USD: 0.0121, EUR: 0.0109, CNY: 0.0805 },
+                    time_last_update_utc: 'Thu, 13 Nov 2026 00:02:31 +0000'
+                }) });
+                const r = await fetchErApi();
+                window.fetch = realFetch;
+                return { valid: validRates(r), rateAt: r.rateAt, date: r.dateStr };
+            }""")
+            assert erapi_meta['valid'] is True
+            assert erapi_meta['rateAt'] > 0
+            assert erapi_meta['date'] != ''
+
+            page.fill('#amt_rub', '100')
+            assert float(page.locator('#amt_byn').input_value()) > 0
+
+            page.fill('#amt_rub', '-5')
+            assert page.locator('#amt_byn').input_value() == ''
+            assert page.locator('#amt_rub').evaluate("el => el.matches(':invalid')")
+            page.fill('#amt_rub', '100')
+
+            race = page.evaluate("""async () => {
+                ['erapi','nbrb'].forEach(src => ['rates','fetched','date','rate_at','manual','manual_at'].forEach(k => localStorage.removeItem('src_' + src + '_' + k)));
+                let release;
+                const gate = new Promise(res => { release = res; });
+                const realFetch = window.fetch;
+                let calls = 0;
+                window.fetch = () => { calls++; return gate.then(() => ({ ok: true, status: 200, json: async () => ({ rates: { BYN: 0.05, USD: 0.01, EUR: 0.011, CNY: 0.008 } }) })); };
+                rateSrc = 'erapi'; store.set('rate_src', 'erapi'); setSrcUI();
+                const p = updateRatesFromNet();
+                const pending = { calls, loading: ratesLoading, disabled: document.getElementById('updateRateBtn').disabled };
+                document.querySelector('#srcSeg button[data-src="nbrb"]').click();
+                const second = await updateRatesFromNet();
+                release();
+                const first = await p;
+                window.fetch = realFetch;
+                return { pending, first, second, erapi: localStorage.getItem('src_erapi_rates'), nbrb: localStorage.getItem('src_nbrb_rates') };
+            }""")
+            assert race['pending']['calls'] == 1
+            assert race['pending']['disabled'] is True
+            assert race['first'] is True and race['second'] is False
+            assert race['erapi'] is not None and race['nbrb'] is None
+
+            manual = page.evaluate("""() => {
+                rateSrc = 'erapi'; store.set('rate_src', 'erapi'); setSrcUI(); applySourceRates();
+                const mu = document.getElementById('m_usd');
+                mu.value = '90'; mu.dispatchEvent(new Event('input', { bubbles: true }));
+                return { info: document.getElementById('rateInfo').innerText, cls: document.getElementById('rateInfo').className, note: document.getElementById('rateText').innerText };
+            }""")
+            assert 'Ручной курс' in manual['info']
+            assert 'manual' in manual['cls']
+            assert 'Курсы изменены вручную' in manual['note']
+
+            fresh = page.evaluate("""() => {
+                store.set('src_erapi_rates', JSON.stringify({ byn: 0.0364, usd: 82.7, eur: 91.9, cny: 12.4 }));
+                store.set('src_erapi_fetched', String(Date.now()));
+                store.set('src_erapi_rate_at', String(Date.now() - 2 * 24 * 3600 * 1000));
+                store.set('src_erapi_manual', '');
+                applySourceRates();
+                return { info: document.getElementById('rateInfo').innerText, cls: document.getElementById('rateInfo').className };
+            }""")
+            assert 'stale' in fresh['cls']
+            assert 'получено' in fresh['info']
+
+            switch_fetch = page.evaluate("""async () => {
+                rateSrc = 'nbrb'; store.set('rate_src', 'nbrb'); localStorage.removeItem('src_nbrb_rates'); localStorage.removeItem('src_nbrb_fetched'); localStorage.removeItem('src_nbrb_rate_at');
+                const realFetch = window.fetch; let calls = 0;
+                window.fetch = () => { calls++; return Promise.resolve({ ok: true, status: 200, json: async () => ([
+                    { Cur_Abbreviation: 'RUB', Cur_Scale: 100, Cur_OfficialRate: 3.64, Date: '2026-11-13T00:00:00' },
+                    { Cur_Abbreviation: 'USD', Cur_Scale: 1, Cur_OfficialRate: 3.0, Date: '2026-11-13T00:00:00' },
+                    { Cur_Abbreviation: 'EUR', Cur_Scale: 1, Cur_OfficialRate: 3.3, Date: '2026-11-13T00:00:00' },
+                    { Cur_Abbreviation: 'CNY', Cur_Scale: 10, Cur_OfficialRate: 4.5, Date: '2026-11-13T00:00:00' }
+                ]) }); };
+                applySourceRates();
+                for (let i = 0; i < 100 && ratesLoading; i++) await new Promise(r => setTimeout(r, 20));
+                const stored = localStorage.getItem('src_nbrb_rates');
+                window.fetch = realFetch;
+                return { calls, stored };
+            }""")
+            assert switch_fetch['calls'] >= 1
+            assert switch_fetch['stored'] is not None
+
+            auto_online = page.evaluate("""async () => {
+                rateSrc = 'erapi'; store.set('rate_src', 'erapi'); store.set('auto_update', '1');
+                store.set('src_erapi_fetched', String(Date.now() - 2 * 60 * 60 * 1000));
+                store.set('src_erapi_manual', '');
+                const realFetch = window.fetch; let calls = 0;
+                window.fetch = () => { calls++; return Promise.resolve({ ok: true, status: 200, json: async () => ({ rates: { BYN: 0.05, USD: 0.01, EUR: 0.011, CNY: 0.008 } }) }); };
+                window.dispatchEvent(new Event('online'));
+                for (let i = 0; i < 100 && ratesLoading; i++) await new Promise(r => setTimeout(r, 20));
+                window.fetch = realFetch;
+                return calls;
+            }""")
+            assert auto_online >= 1
+
+            auto_visible = page.evaluate("""async () => {
+                rateSrc = 'erapi'; store.set('rate_src', 'erapi'); store.set('auto_update', '1');
+                store.set('src_erapi_fetched', String(Date.now() - 2 * 60 * 60 * 1000));
+                store.set('src_erapi_manual', '');
+                const realFetch = window.fetch; let calls = 0;
+                window.fetch = () => { calls++; return Promise.resolve({ ok: true, status: 200, json: async () => ({ rates: { BYN: 0.05, USD: 0.01, EUR: 0.011, CNY: 0.008 } }) }); };
+                document.dispatchEvent(new Event('visibilitychange'));
+                for (let i = 0; i < 100 && ratesLoading; i++) await new Promise(r => setTimeout(r, 20));
+                window.fetch = realFetch;
+                return calls;
+            }""")
+            assert auto_visible >= 1
+
+            app_back = page.evaluate("""() => {
+                document.getElementById('tabSet').click();
+                const handled = appBack();
+                const converterVisible = document.getElementById('viewConv').style.display !== 'none';
+                return { handled, converterVisible, again: appBack() };
+            }""")
+            assert app_back == {'handled': True, 'converterVisible': True, 'again': False}
+
+            manifest = page.evaluate("""async () => {
+                const r = await fetch('manifest.json');
+                return r.json();
+            }""")
+            sizes = [i['sizes'] for i in manifest['icons']]
+            purposes = [i.get('purpose') for i in manifest['icons']]
+            assert '192x192' in sizes and '512x512' in sizes
+            assert 'maskable' in purposes
+            assert 'RUB' in manifest['name'] and 'CNY' in manifest['name']
+
+            page.evaluate("""() => {
+                visible = ['byn', 'usd']; saveVisible(); renderCurList(); renderMain();
+            }""")
+            assert 'RUB' not in page.locator('#rateText').inner_text()
+            page.evaluate("""() => { visible = ['rub', 'byn', 'usd']; saveVisible(); renderCurList(); renderMain(); }""")
+
+            page.evaluate("() => navigator.serviceWorker.ready")
+            context.set_offline(True)
+            page.reload(wait_until='load')
+            assert page.title() == 'Конвертер валют'
+            assert page.locator('#appVersion').inner_text() == '1.2.0'
+            context.set_offline(False)
+
+            assert not page_errors, page_errors
+            browser.close()
+    finally:
+        server.shutdown()
+        server.server_close()
+    print('TESTS OK')
+
+
+if __name__ == '__main__':
+    try:
+        main()
+    except Exception as exc:
+        traceback.print_exc()
+        print('TESTS FAILED: ' + str(exc))
+        sys.exit(1)

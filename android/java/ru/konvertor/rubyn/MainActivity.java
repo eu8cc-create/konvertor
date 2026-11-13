@@ -10,6 +10,8 @@ import android.view.View;
 import android.view.WindowInsets;
 import android.view.WindowInsetsController;
 import android.webkit.JavascriptInterface;
+import android.webkit.ValueCallback;
+import android.webkit.WebResourceRequest;
 import android.webkit.WebSettings;
 import android.webkit.WebView;
 import android.webkit.WebViewClient;
@@ -71,7 +73,17 @@ public class MainActivity extends Activity {
 
         webView.addJavascriptInterface(new Prefs(this), "Prefs");
         webView.addJavascriptInterface(new Ui(this), "Ui");
-        webView.setWebViewClient(new WebViewClient());
+        webView.setWebViewClient(new WebViewClient() {
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, String url) {
+                return !isLocalAsset(url);
+            }
+
+            @Override
+            public boolean shouldOverrideUrlLoading(WebView view, WebResourceRequest request) {
+                return !isLocalAsset(request.getUrl().toString());
+            }
+        });
         applyEdgeToEdge();
         applyUiTheme(isDarkTheme());
         webView.loadUrl("file:///android_asset/converter.html");
@@ -84,7 +96,12 @@ public class MainActivity extends Activity {
             webView.setOnApplyWindowInsetsListener(new View.OnApplyWindowInsetsListener() {
                 @Override
                 public WindowInsets onApplyWindowInsets(View v, WindowInsets insets) {
-                    v.setPadding(0, insets.getSystemWindowInsetTop(), 0, insets.getSystemWindowInsetBottom());
+                    v.setPadding(
+                        insets.getSystemWindowInsetLeft(),
+                        insets.getSystemWindowInsetTop(),
+                        insets.getSystemWindowInsetRight(),
+                        insets.getSystemWindowInsetBottom()
+                    );
                     return insets;
                 }
             });
@@ -131,12 +148,29 @@ public class MainActivity extends Activity {
         }
     }
 
+    private boolean isLocalAsset(String url) {
+        return url != null && url.startsWith("file:///android_asset/");
+    }
+
+    private void finishBack() {
+        super.onBackPressed();
+    }
+
     @Override
     public void onBackPressed() {
-        if (webView != null && webView.canGoBack()) {
-            webView.goBack();
-        } else {
-            super.onBackPressed();
+        if (webView == null) {
+            finishBack();
+            return;
         }
+        if (webView.canGoBack()) {
+            webView.goBack();
+            return;
+        }
+        webView.evaluateJavascript("(function(){return !!(window.appBack && window.appBack());})()", new ValueCallback<String>() {
+            @Override
+            public void onReceiveValue(String value) {
+                if (!"true".equals(value)) finishBack();
+            }
+        });
     }
 }

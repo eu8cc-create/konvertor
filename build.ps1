@@ -1,7 +1,8 @@
 param(
     [string]$BuildRoot = 'D:\android-build',
     [string]$BuildToolsVersion = '36.0.0',
-    [string]$Platform = 'android-36'
+    [string]$Platform = 'android-36',
+    [switch]$RunTests
 )
 
 $ErrorActionPreference = 'Stop'
@@ -54,7 +55,9 @@ $manifestJsonPath = Join-Path $Root 'manifest.json'
 $swPath = Join-Path $Root 'sw.js'
 $manifestJson = Get-Content -Raw -Encoding UTF8 -LiteralPath $manifestJsonPath | ConvertFrom-Json
 if (-not $manifestJson.name) { Fail 'manifest.json: missing name' }
-if (-not (Test-Path -LiteralPath (Join-Path $Root $manifestJson.icons[0].src))) { Fail 'manifest.json: icon file missing' }
+foreach ($icon in $manifestJson.icons) {
+    if (-not (Test-Path -LiteralPath (Join-Path $Root $icon.src))) { Fail "manifest.json: icon missing: $($icon.src)" }
+}
 
 Write-Host 'Syncing Android sources...'
 Copy-Item -Force -LiteralPath (Join-Path $AndroidSource 'AndroidManifest.xml') -Destination (Join-Path $AppRoot 'AndroidManifest.xml')
@@ -66,6 +69,8 @@ $manifestText = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $AppRoot
 $stringsText = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $AppRoot 'res\values\strings.xml')
 if ($stringsText -notmatch 'name="app_name"') { Fail 'strings.xml: app_name missing' }
 if ($manifestText -notmatch 'android:label="@string/app_name"') { Fail 'AndroidManifest.xml: label must use @string/app_name' }
+if ($manifestText -notmatch 'android.permission.VIBRATE') { Fail 'AndroidManifest.xml: VIBRATE permission missing' }
+if ($manifestText -notmatch 'android:theme="@style/AppTheme"') { Fail 'AndroidManifest.xml: AppTheme missing' }
 $mc = [regex]::Match($manifestText, 'android:versionCode="(\d+)"')
 $mn = [regex]::Match($manifestText, 'android:versionName="([^"]+)"')
 $mt = [regex]::Match($manifestText, 'android:targetSdkVersion="(\d+)"')
@@ -87,16 +92,17 @@ if ($av.Groups[1].Value -ne $versionName) { Fail "APP_VERSION $($av.Groups[1].Va
 $changelog = Get-Content -Raw -Encoding UTF8 -LiteralPath (Join-Path $Root 'CHANGELOG.md')
 if ($changelog -notmatch [regex]::Escape($versionName)) { Fail "CHANGELOG.md has no $versionName section" }
 
-$scriptMatch = [regex]::Match($index, '(?s)<script>(.*?)</script>')
+$scriptMatches = [regex]::Matches($index, '(?s)<script>(.*?)</script>')
 $styleMatch = [regex]::Match($index, '(?s)<style>(.*?)</style>')
-if (-not $scriptMatch.Success -or -not $styleMatch.Success) { Fail 'index.html: script/style not found' }
-$js = $scriptMatch.Groups[1].Value
+if ($scriptMatches.Count -eq 0 -or -not $styleMatch.Success) { Fail 'index.html: script/style not found' }
+$js = $scriptMatches[$scriptMatches.Count - 1].Groups[1].Value
 $css = $styleMatch.Groups[1].Value
 if (([regex]::Matches($js, '\{')).Count -ne ([regex]::Matches($js, '\}')).Count) { Fail 'JS: brace mismatch' }
 if (([regex]::Matches($js, '\(')).Count -ne ([regex]::Matches($js, '\)')).Count) { Fail 'JS: paren mismatch' }
 if (([regex]::Matches($css, '\{')).Count -ne ([regex]::Matches($css, '\}')).Count) { Fail 'CSS: brace mismatch' }
 if ($js -match '\basync\b|\bawait\b') { Fail 'JS: async/await is not allowed for Android 7 WebView' }
 if ($index -match '\?\.') { Fail 'JS: optional chaining is not allowed' }
+if ($js -notmatch 'window\.appBack') { Fail 'JS: appBack bridge missing' }
 
 $funcNames = @([regex]::Matches($js, 'function\s+([A-Za-z_$][A-Za-z0-9_$]*)\s*\(') | ForEach-Object { $_.Groups[1].Value })
 $dupes = @($funcNames | Group-Object | Where-Object { $_.Count -gt 1 })
@@ -124,6 +130,8 @@ Copy-Item -Force -LiteralPath $swPath -Destination (Join-Path $assets 'sw.js')
 Copy-Item -Force -LiteralPath $manifestJsonPath -Destination (Join-Path $assets 'manifest.json')
 Copy-Item -Force -LiteralPath $IcoPath -Destination (Join-Path $assets 'ico.png')
 Copy-Item -Force -LiteralPath $IcoPath -Destination (Join-Path $assets 'icon.png')
+Copy-Item -Force -LiteralPath (Join-Path $Root 'ico-192.png') -Destination (Join-Path $assets 'ico-192.png')
+Copy-Item -Force -LiteralPath (Join-Path $Root 'ico-maskable-512.png') -Destination (Join-Path $assets 'ico-maskable-512.png')
 
 $aapt2 = Join-Path $BuildTools 'aapt2.exe'
 $aapt = Join-Path $BuildTools 'aapt.exe'
@@ -181,8 +189,8 @@ Check-Exit 'apksigner sign'
 & $apksigner verify $signed
 Check-Exit 'apksigner verify'
 
-foreach ($name in @('converter.html', 'sw.js', 'manifest.json', 'ico.png')) {
-    $source = if ($name -eq 'converter.html') { $IndexPath } elseif ($name -eq 'ico.png') { $IcoPath } else { Join-Path $Root $name }
+foreach ($name in @('converter.html', 'sw.js', 'manifest.json', 'ico.png', 'ico-192.png', 'ico-maskable-512.png')) {
+    $source = if ($name -eq 'converter.html') { $IndexPath } else { Join-Path $Root $name }
     $a = Get-Sha256File $source
     $b = Get-Sha256File (Join-Path $assets $name)
     if ($a -ne $b) { Fail "Asset mismatch: $name" }
@@ -191,7 +199,7 @@ foreach ($name in @('converter.html', 'sw.js', 'manifest.json', 'ico.png')) {
 Add-Type -AssemblyName System.IO.Compression.FileSystem
 $zip = [System.IO.Compression.ZipFile]::OpenRead($signed)
 try {
-    foreach ($name in @('assets/converter.html', 'assets/sw.js', 'assets/manifest.json', 'assets/ico.png')) {
+    foreach ($name in @('assets/converter.html', 'assets/sw.js', 'assets/manifest.json', 'assets/ico.png', 'assets/ico-192.png', 'assets/ico-maskable-512.png')) {
         $entry = $zip.GetEntry($name)
         if (-not $entry) { Fail "APK missing $name" }
         $stream = $entry.Open()
@@ -201,7 +209,7 @@ try {
             finally { $sha.Dispose() }
         } finally { $stream.Close() }
         $localName = $name.Substring('assets/'.Length)
-        $localPath = if ($localName -eq 'converter.html') { $IndexPath } elseif ($localName -eq 'ico.png') { $IcoPath } else { Join-Path $Root $localName }
+        $localPath = if ($localName -eq 'converter.html') { $IndexPath } else { Join-Path $Root $localName }
         if ($hash -ne (Get-Sha256File $localPath)) { Fail "APK asset mismatch: $name" }
     }
 } finally {
@@ -231,6 +239,26 @@ Check-Exit 'jarsigner sign (AAB)'
 Check-Exit 'jarsigner verify (AAB)'
 & $java -jar $Bundletool validate --bundle=$unsignedAab
 Check-Exit 'bundletool validate'
+
+$zipAab = [System.IO.Compression.ZipFile]::OpenRead($unsignedAab)
+try {
+    if (-not $zipAab.GetEntry('base/dex/classes.dex')) { Fail 'AAB missing base/dex/classes.dex' }
+    foreach ($name in @('base/assets/converter.html', 'base/assets/sw.js', 'base/assets/manifest.json', 'base/assets/ico.png', 'base/assets/ico-192.png', 'base/assets/ico-maskable-512.png')) {
+        $entry = $zipAab.GetEntry($name)
+        if (-not $entry) { Fail "AAB missing $name" }
+        $stream = $entry.Open()
+        try {
+            $sha = [System.Security.Cryptography.SHA256]::Create()
+            try { $hash = ([BitConverter]::ToString($sha.ComputeHash($stream)) -replace '-', '').ToLower() }
+            finally { $sha.Dispose() }
+        } finally { $stream.Close() }
+        $localName = $name.Substring('base/assets/'.Length)
+        $localPath = if ($localName -eq 'converter.html') { $IndexPath } else { Join-Path $Root $localName }
+        if ($hash -ne (Get-Sha256File $localPath)) { Fail "AAB asset mismatch: $name" }
+    }
+} finally {
+    $zipAab.Dispose()
+}
 Copy-Item -Force -LiteralPath $unsignedAab -Destination $signedAab
 
 New-Item -ItemType Directory -Force -Path $Dist | Out-Null
@@ -246,6 +274,12 @@ Set-Content -Encoding ASCII -LiteralPath (Join-Path $Dist 'SHA256SUMS.txt') -Val
     "$apkHash  konvertor-rub-byn.apk"
     "$aabHash  konvertor-rub-byn.aab"
 )
+
+if ($RunTests) {
+    Write-Host 'Running Playwright tests...'
+    & python (Join-Path $Root 'tests\test_app.py')
+    Check-Exit 'Playwright tests'
+}
 
 Write-Host ''
 Write-Host 'BUILD OK'

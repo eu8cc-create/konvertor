@@ -1,8 +1,8 @@
 // Service worker: свежий HTML из сети, кеш — только для офлайна.
 // При релизе поднимай версию CACHE, чтобы удалить старый кеш.
-const CACHE = 'conv-v2';
+const CACHE = 'conv-v3';
 const INDEX = 'index.html';
-const FILES = [INDEX, 'ico.png', 'manifest.json'];
+const FILES = [INDEX, 'ico.png', 'ico-192.png', 'ico-maskable-512.png', 'manifest.json'];
 
 self.addEventListener('install', (e) => {
   e.waitUntil(
