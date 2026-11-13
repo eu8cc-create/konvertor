@@ -6,6 +6,7 @@ dist/
 # Secrets
 *.keystore
 *.jks
+keystore-password*
 
 # OS
 Thumbs.db
