@@ -1,0 +1,14 @@
+# Build output
+dist/
+*.apk
+
+# Local snapshots (not part of the source history)
+archive/
+
+# Secrets
+*.keystore
+*.jks
+
+# OS
+Thumbs.db
+.DS_Store
