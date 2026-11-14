@@ -281,10 +281,35 @@ if ($RunTests) {
     Check-Exit 'Playwright tests'
 }
 
+$snapDirs = @(Get-ChildItem -LiteralPath $Root -Directory | Where-Object { $_.Name -match '^\d+$' } | Sort-Object { [int]$_.Name })
+if ($snapDirs.Count -eq 0) {
+    $snapNum = 1
+} else {
+    $lastSnap = $snapDirs[$snapDirs.Count - 1]
+    $lastNum = [int]$lastSnap.Name
+    $lastIndex = Join-Path $lastSnap.FullName 'index.html'
+    $lastVer = ''
+    if (Test-Path -LiteralPath $lastIndex) {
+        $mVer = [regex]::Match((Get-Content -Raw -Encoding UTF8 -LiteralPath $lastIndex), "const APP_VERSION = '([^']+)'")
+        if ($mVer.Success) { $lastVer = $mVer.Groups[1].Value }
+    }
+    if ($lastVer -eq $versionName) {
+        $snapNum = $lastNum
+    } else {
+        $snapNum = $lastNum + 1
+    }
+}
+$snapPath = Join-Path $Root ([string]$snapNum)
+New-Item -ItemType Directory -Force -Path $snapPath | Out-Null
+Get-ChildItem -LiteralPath $Root -File | Where-Object { $_.Name -notlike '.*' } | ForEach-Object {
+    Copy-Item -Force -LiteralPath $_.FullName -Destination (Join-Path $snapPath $_.Name)
+}
+
 Write-Host ''
 Write-Host 'BUILD OK'
 Write-Host "APK: $ApkOut"
 Write-Host "AAB: $AabOut"
 Write-Host "Dist: $distApk"
+Write-Host "Snapshot: $snapPath"
 Write-Host "SHA256 APK: $apkHash"
 Write-Host "SHA256 AAB: $aabHash"
