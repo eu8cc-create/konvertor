@@ -118,19 +118,17 @@
   .rate-box b { color: var(--rate-accent); }
   .rate-note { margin-top: 4px; font-size: 11px; color: var(--orange); font-weight: 600; }
   .field { margin-bottom: 8px; }
-  .field label {
-    display: block; font-size: 12px; color: var(--muted); margin-bottom: 4px; font-weight: 600;
-  }
   .input-row { display: flex; align-items: center; gap: 8px; position: relative; }
   .flag {
-    min-width: 48px; height: 44px; border-radius: 10px;
-    display: flex; align-items: center; justify-content: center;
-    font-weight: bold; font-size: 15px; color: var(--text);
+    min-width: 74px; height: 48px; padding: 0 10px; border-radius: 12px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    font-weight: 700; font-size: 14px; color: var(--text);
     background: var(--soft); border: 1px solid var(--line);
-    box-shadow: none;
+    box-shadow: none; flex: 0 0 74px;
   }
+  .flag .f-emo { font-size: 16px; line-height: 1; }
   input.amount {
-    flex: 1; width: 100%; padding: 12px 42px 12px 12px; font-size: 22px; font-weight: 600;
+    flex: 1; width: 100%; height: 48px; padding: 10px 72px 10px 12px; font-size: 22px; font-weight: 600;
     border: 2px solid var(--line); border-radius: 12px; outline: none; min-width: 0;
     background: var(--input-bg); color: var(--text);
     font-variant-numeric: tabular-nums;
@@ -141,18 +139,24 @@
   input[type="number"]::-webkit-outer-spin-button,
   input[type="number"]::-webkit-inner-spin-button { -webkit-appearance: none; margin: 0; }
   input[type="number"] { -moz-appearance: textfield; appearance: textfield; }
+  button.clear-one,
   button.copy {
-    position: absolute; right: 8px; top: 50%; transform: translateY(-50%);
-    width: 32px; height: 32px; border: none; border-radius: 8px;
-    background: transparent; color: var(--muted); font-size: 16px; cursor: pointer;
+    position: absolute; top: 50%; transform: translateY(-50%);
+    width: 30px; height: 30px; border: none; border-radius: 8px;
+    background: transparent; color: var(--muted); font-size: 15px; cursor: pointer;
     display: flex; align-items: center; justify-content: center;
     opacity: 0; visibility: hidden; pointer-events: none;
   }
+  button.clear-one { right: 38px; }
+  button.copy { right: 6px; }
   .input-row:focus-within button.copy,
-  .input-row input.amount.hot + button.copy {
-    opacity: .7; visibility: visible; pointer-events: auto;
+  .input-row input.amount.hot ~ button.copy,
+  .input-row.has-val:focus-within button.clear-one,
+  .input-row.has-val input.amount.hot ~ button.clear-one {
+    opacity: .75; visibility: visible; pointer-events: auto;
   }
-  button.copy:active { transform: translateY(-50%) scale(.9); }
+  button.clear-one:active,
+  button.copy:active { transform: translateY(-50%) scale(.9); color: var(--text); }
   button.copy .icon { width: 16px; height: 16px; }
   .rate-bar { display: flex; align-items: center; gap: 8px; margin: -4px 0 12px; }
   .rate-bar .rate-info {
@@ -173,12 +177,12 @@
   button.refresh:active { transform: scale(.97); }
   button.refresh:disabled { opacity: .55; cursor: default; box-shadow: none; }
   button.refresh .icon { width: 16px; height: 16px; }
-  .secondary-actions { display: flex; justify-content: flex-end; gap: 12px; margin: -2px 0 10px; }
+  .secondary-actions { display: grid; grid-template-columns: 1fr 1fr; gap: 8px; margin: -2px 0 10px; }
   button.mini {
-    display: inline-flex; align-items: center; gap: 5px;
-    border: 1px solid var(--line); border-radius: 9px;
+    display: inline-flex; align-items: center; justify-content: center; gap: 6px;
+    min-height: 36px; border: 1px solid var(--line); border-radius: 10px;
     background: var(--card); color: var(--muted);
-    font-size: 12px; font-weight: 600; padding: 6px 9px; cursor: pointer; white-space: nowrap;
+    font-size: 12px; font-weight: 600; padding: 6px 10px; cursor: pointer; white-space: nowrap;
   }
   button.mini:active { background: var(--soft); color: var(--text); }
   button.mini .icon { width: 15px; height: 15px; }
@@ -218,8 +222,11 @@
   .rate-info.stale .rate-main::before,
   .rate-info.manual .rate-main::before,
   .rate-info.off .rate-main::before { background: var(--orange); }
-  .auto-row { display: flex; gap: 8px; align-items: center; justify-content: center; font-size: 13px; color: var(--muted); margin: 6px 0 2px; }
-  .auto-row span { font-size: 13px; }
+  .auto-row {
+    display: flex; gap: 8px; align-items: center; justify-content: space-between;
+    font-size: 13px; color: var(--text); margin: 6px 0 0; padding: 0 2px;
+  }
+  .auto-row span { font-size: 13px; color: var(--text); }
   .set-group { background: var(--setbg); border-radius: 12px; padding: 10px; margin-bottom: 10px; }
   .set-title { font-size: 13px; font-weight: 700; color: var(--text); margin-bottom: 4px; }
   details.set-group > summary {
@@ -243,21 +250,21 @@
     background: var(--active-soft); border-color: var(--active-soft);
     color: var(--active-text); box-shadow: inset 0 -3px 0 var(--active-line);
   }
-  .cur-row { display: flex; align-items: center; gap: 8px; padding: 2px 0; border-bottom: 1px solid var(--line); }
+  .cur-row { display: flex; align-items: center; gap: 6px; padding: 2px 0; border-bottom: 1px solid var(--line); }
   .cur-row:last-child { border-bottom: none; }
   .cur-row .cname {
     flex: 1; min-width: 0; font-size: 13px;
     white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
   }
   .cur-row .ccode {
-    flex: 0 0 auto; min-width: 30px; text-align: right;
+    flex: 0 0 auto; min-width: 26px; text-align: right;
     font-size: 11px; font-weight: 700; color: var(--muted);
   }
   .cur-row.off .cname { color: var(--muted); opacity: .55; }
   .cur-row.off .ccode { opacity: .55; }
   button.drag {
-    width: 44px; height: 44px; flex: 0 0 44px; border: none; border-radius: 8px;
-    background: transparent; color: var(--muted); font-size: 18px; cursor: grab;
+    width: 26px; height: 44px; flex: 0 0 26px; padding: 0; border: none; border-radius: 8px;
+    background: transparent; color: var(--muted); font-size: 17px; cursor: grab;
     touch-action: none;
   }
   button.drag:disabled { opacity: .25; cursor: default; }
@@ -288,9 +295,10 @@
   #viewConv, #viewSet { animation: fadeIn .18s ease; }
   .about { text-align: center; font-size: 11px; color: var(--muted); margin-top: 2px; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
-  html[data-font="large"] input.amount { font-size: 28px; padding: 14px 42px 14px 12px; }
-  html[data-font="large"] .flag { height: 52px; }
-  html[data-font="large"] button.copy { width: 36px; height: 36px; }
+  html[data-font="large"] input.amount { height: 56px; font-size: 28px; padding: 12px 76px 12px 12px; }
+  html[data-font="large"] .flag { height: 56px; }
+  html[data-font="large"] button.clear-one,
+  html[data-font="large"] button.copy { width: 34px; height: 34px; }
   .toast {
     position: fixed; left: 50%; bottom: 18px; z-index: 50;
     max-width: calc(100vw - 32px); padding: 10px 16px; border-radius: 12px;
@@ -343,7 +351,7 @@
       </div>
     </div>
     <div class="rate-bar">
-      <div id="rateInfo" class="rate-info"><span id="rateMain"></span><span id="rateAgo"></span></div>
+      <div id="rateInfo" class="rate-info"><span id="rateMain" class="rate-main"></span><span id="rateAgo" class="rate-ago"></span></div>
       <button class="refresh" id="updateRateBtn"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 4v7h-7"/></svg>Обновить</button>
     </div>
 
@@ -367,7 +375,7 @@
         <button data-src="nbrb" aria-label="Национальный банк Республики Беларусь"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M3 10h18M5 10v8M9 10v8M15 10v8M19 10v8M3 21h18M12 2 3 8h18l-9-6z"/></svg>НБРБ</button>
         <button data-src="cbr" aria-label="Центральный банк Российской Федерации"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M6 2h9l3 3v17H6z"/><path d="M9 7h6M9 11h6M9 15h4"/></svg>ЦБ РФ</button>
       </div>
-      <div class="auto-row"><button class="switch" id="autoUpd" type="button" role="switch" aria-checked="true" aria-label="Обновлять курсы при запуске"></button><span>Обновлять курсы при запуске</span></div>
+      <div class="auto-row"><span>Обновлять курсы при запуске</span><button class="switch" id="autoUpd" type="button" role="switch" aria-checked="true" aria-label="Обновлять курсы при запуске"></button></div>
     </div>
 
     <div class="set-group">
@@ -381,7 +389,7 @@
         <button type="button" data-font="normal" class="active">Обычный</button>
         <button type="button" data-font="large">Крупный</button>
       </div>
-      <div class="auto-row"><button class="switch" id="headBox" type="button" role="switch" aria-checked="true" aria-label="Показывать сводку курсов"></button><span>Показывать сводку курсов</span></div>
+      <div class="auto-row"><span>Показывать сводку курсов</span><button class="switch" id="headBox" type="button" role="switch" aria-checked="true" aria-label="Показывать сводку курсов"></button></div>
     </div>
 
     <div class="set-group">
@@ -434,7 +442,7 @@ const FETCH_TIMEOUT = 15000;
 const MAX_AMOUNT = 1e15;
 const AUTO_REFRESH_MS = 60 * 60 * 1000;
 const AUTO_CHECK_MS = 15 * 60 * 1000;
-const APP_VERSION = '1.2.4';
+const APP_VERSION = '1.2.5';
 const COPY_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 
 // ---------- Хранилище: localStorage + нативный мост Prefs ----------
@@ -618,13 +626,18 @@ function renderMain() {
     const m = CURS[code];
     const div = document.createElement('div');
     div.className = 'field';
-    const lab = document.createElement('label');
-    lab.textContent = m.flag + ' ' + m.name;
     const row = document.createElement('div');
     row.className = 'input-row';
     const fl = document.createElement('div');
     fl.className = 'flag ' + m.cls;
-    fl.textContent = m.sym;
+    fl.title = m.name;
+    const fe = document.createElement('span');
+    fe.className = 'f-emo';
+    fe.textContent = m.flag;
+    const fc = document.createElement('span');
+    fc.textContent = code.toUpperCase();
+    fl.appendChild(fe);
+    fl.appendChild(fc);
     const inp = document.createElement('input');
     inp.className = 'amount';
     inp.type = 'number';
@@ -634,7 +647,6 @@ function renderMain() {
     inp.max = String(MAX_AMOUNT);
     inp.placeholder = '0';
     inp.id = 'amt_' + code;
-    lab.htmlFor = inp.id;
     inp.setAttribute('aria-label', m.name);
     inp.addEventListener('input', () => { lastEdited = code; recalc(); renderQuick(); });
     inp.addEventListener('focus', () => {
@@ -651,14 +663,27 @@ function renderMain() {
     });
     row.appendChild(fl);
     row.appendChild(inp);
+    const clr = document.createElement('button');
+    clr.className = 'clear-one';
+    clr.type = 'button';
+    clr.textContent = '✕';
+    clr.title = 'Очистить сумму';
+    clr.setAttribute('aria-label', 'Очистить ' + code.toUpperCase());
+    clr.addEventListener('click', () => {
+      tick();
+      visible.forEach((c) => { const el = amt(c); if (el) el.value = ''; });
+      recalc();
+      inp.focus();
+    });
+    row.appendChild(clr);
     const cp = document.createElement('button');
     cp.className = 'copy';
+    cp.type = 'button';
     cp.innerHTML = COPY_ICON;
     cp.title = 'Скопировать значение';
     cp.setAttribute('aria-label', 'Скопировать ' + code.toUpperCase());
     cp.addEventListener('click', () => copyVal(code));
     row.appendChild(cp);
-    div.appendChild(lab);
     div.appendChild(row);
     box.appendChild(div);
   });
@@ -696,6 +721,7 @@ function markHot() {
       const v = num(i.value);
       const ok = i.value !== '' && validAmount(v);
       i.classList.toggle('hot', c === lastEdited && ok);
+      if (i.parentNode) i.parentNode.classList.toggle('has-val', i.value !== '');
     }
   });
 }
