@@ -46,15 +46,16 @@ def main():
             assert page.locator('#quick button').count() == 2
 
             tiles = page.evaluate("""() => Array.from(document.querySelectorAll('#fields .flag')).map((t) => ({
-                sym: t.querySelector('.f-sym').textContent,
+                flag: !!t.querySelector('svg.flag-img'),
                 code: t.querySelector('.f-code').textContent,
                 hidden: t.getAttribute('aria-hidden')
             }))""")
             assert tiles == [
-                {'sym': '₽', 'code': 'RUB', 'hidden': 'true'},
-                {'sym': 'Br', 'code': 'BYN', 'hidden': 'true'},
-                {'sym': '$', 'code': 'USD', 'hidden': 'true'},
+                {'flag': True, 'code': 'RUB', 'hidden': 'true'},
+                {'flag': True, 'code': 'BYN', 'hidden': 'true'},
+                {'flag': True, 'code': 'USD', 'hidden': 'true'},
             ]
+            assert page.locator('.app-head h1').inner_text() == 'Валюты'
 
             page.fill('#amt_rub', '100')
             assert float(page.locator('#amt_byn').input_value()) > 0

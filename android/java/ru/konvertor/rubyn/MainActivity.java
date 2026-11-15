@@ -126,10 +126,10 @@ public class MainActivity extends Activity {
     }
 
     private void applyUiTheme(boolean dark) {
-        int background = dark ? 0xFF121418 : 0xFFEEF1F5;
-        int statusBar = dark ? 0xFF121418 : 0xFFFFFFFF;
+        int background = dark ? 0xFF0F1115 : 0xFFEEF1F5;
+        int statusBar = dark ? 0xFF0F1115 : 0xFFFFFFFF;
         // На API 24–25 нет светлых иконок навигации, поэтому тёмная панель.
-        int navBar = dark ? 0xFF121418 : (Build.VERSION.SDK_INT >= 26 ? 0xFFFFFFFF : 0xFF202124);
+        int navBar = dark ? 0xFF0F1115 : (Build.VERSION.SDK_INT >= 26 ? 0xFFFFFFFF : 0xFF202124);
         getWindow().setStatusBarColor(statusBar);
         getWindow().setNavigationBarColor(navBar);
         getWindow().getDecorView().setBackgroundColor(background);
