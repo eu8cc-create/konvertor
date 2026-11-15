@@ -2,13 +2,13 @@
 
 ## Что уже готово
 
-- `targetSdk 36`, `minSdk 24`, `versionCode 8`, `versionName 1.2.5`.
+- `targetSdk 36`, `minSdk 24`, `versionCode 9`, `versionName 1.2.6`.
 - Подписанный APK для проверки и sideload: `konvertor-rub-byn.apk`.
 - Подписанный AAB для Play: `konvertor-rub-byn.aab` (он же в `dist/`),
   собран через `bundletool` в `build.ps1`.
 - Adaptive icon и round icon (Android 8+), legacy PNG для Android 7.
 - Store-иконка 512×512: `ico.png`.
-- `CHANGELOG.md` с версией 1.2.5.
+- `CHANGELOG.md` с версией 1.2.6.
 - Playwright-тесты: `python tests/test_app.py` или `build.ps1 -RunTests`.
 - Приложение не собирает персональные данные и не содержит рекламы/аналитики;
   сеть используется только для запросов курсов.

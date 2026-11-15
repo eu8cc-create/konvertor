@@ -45,6 +45,33 @@ def main():
             assert 'Стартовые курсы' in page.locator('#rateInfo').inner_text()
             assert page.locator('#quick button').count() == 2
 
+            tiles = page.evaluate("""() => Array.from(document.querySelectorAll('#fields .flag')).map((t) => ({
+                sym: t.querySelector('.f-sym').textContent,
+                code: t.querySelector('.f-code').textContent,
+                hidden: t.getAttribute('aria-hidden')
+            }))""")
+            assert tiles == [
+                {'sym': '₽', 'code': 'RUB', 'hidden': 'true'},
+                {'sym': 'Br', 'code': 'BYN', 'hidden': 'true'},
+                {'sym': '$', 'code': 'USD', 'hidden': 'true'},
+            ]
+
+            page.fill('#amt_rub', '100')
+            assert float(page.locator('#amt_byn').input_value()) > 0
+
+            clear_one = page.evaluate("""() => {
+                const inp = document.getElementById('amt_rub');
+                inp.focus(); inp.value = '12'; inp.dispatchEvent(new Event('input', { bubbles: true }));
+                const row = inp.parentNode;
+                const btn = row.querySelector('.clear-one');
+                const before = { shown: getComputedStyle(btn).visibility, has: row.classList.contains('has-val') };
+                btn.click();
+                return { before, rub: inp.value, byn: document.getElementById('amt_byn').value };
+            }""")
+            assert clear_one['before'] == {'shown': 'visible', 'has': True}
+            assert clear_one['rub'] == '' and clear_one['byn'] == ''
+            page.fill('#amt_rub', '100')
+
             erapi_meta = page.evaluate("""async () => {
                 const realFetch = window.fetch;
                 window.fetch = () => Promise.resolve({ ok: true, status: 200, json: async () => ({
@@ -58,9 +85,6 @@ def main():
             assert erapi_meta['valid'] is True
             assert erapi_meta['rateAt'] > 0
             assert erapi_meta['date'] != ''
-
-            page.fill('#amt_rub', '100')
-            assert float(page.locator('#amt_byn').input_value()) > 0
 
             page.fill('#amt_rub', '-5')
             assert page.locator('#amt_byn').input_value() == ''
@@ -88,16 +112,19 @@ def main():
             assert race['pending']['disabled'] is True
             assert race['first'] is True and race['second'] is False
             assert race['erapi'] is not None and race['nbrb'] is None
+            assert page.locator('#updateRateBtn svg').count() == 1
+            assert 'Обновляю' not in page.locator('#updateRateBtn').inner_text()
 
             manual = page.evaluate("""() => {
                 rateSrc = 'erapi'; store.set('rate_src', 'erapi'); setSrcUI(); applySourceRates();
                 const mu = document.getElementById('m_usd');
                 mu.value = '90'; mu.dispatchEvent(new Event('input', { bubbles: true }));
-                return { info: document.getElementById('rateInfo').innerText, cls: document.getElementById('rateInfo').className, note: document.getElementById('rateText').innerText };
+                return { info: document.getElementById('rateInfo').innerText, cls: document.getElementById('rateInfo').className, note: document.getElementById('rateText').innerText, pressed: document.querySelector('#srcSeg button[data-src="erapi"]').getAttribute('aria-pressed') };
             }""")
             assert 'Ручной курс' in manual['info']
             assert 'manual' in manual['cls']
             assert 'Курсы изменены вручную' in manual['note']
+            assert manual['pressed'] == 'true'
 
             fresh = page.evaluate("""() => {
                 store.set('src_erapi_rates', JSON.stringify({ byn: 0.0364, usd: 82.7, eur: 91.9, cny: 12.4 }));
@@ -179,6 +206,9 @@ def main():
                 document.getElementById('tabSet').click();
                 const first = document.querySelector('#curList .cur-row.on');
                 const code = first.dataset.code;
+                const codeFirst = first.firstElementChild === first.querySelector('.ccode');
+                const codeText = first.querySelector('.ccode').textContent;
+                const nameText = first.querySelector('.cname').textContent;
                 const before = visible.slice();
                 const drag = first.querySelector('.drag');
                 drag.dispatchEvent(new KeyboardEvent('keydown', { key: 'ArrowDown', bubbles: true }));
@@ -188,11 +218,29 @@ def main():
                 const checkedBefore = sw.getAttribute('aria-checked');
                 sw.click();
                 const checkedAfter = document.querySelector('#curList .cur-row[data-code="' + code + '"] .switch').getAttribute('aria-checked');
-                return { before, afterMove, checkedBefore, checkedAfter };
+                return { before, afterMove, checkedBefore, checkedAfter, codeFirst, codeText, nameText };
             }""")
             assert settings['afterMove'] != settings['before']
             assert settings['checkedBefore'] == 'true'
             assert settings['checkedAfter'] == 'false'
+            assert settings['codeFirst'] is True
+            assert settings['codeText'] == settings['before'][0].upper()
+            assert settings['nameText'] != ''
+
+            limit = page.evaluate("""() => {
+                const prevVisible = visible.slice();
+                visible = ['rub']; saveVisible(); renderCurList();
+                let alerted = false;
+                const realAlert = window.alert;
+                window.alert = () => { alerted = true; };
+                document.querySelector('#curList .cur-row[data-code="rub"] .switch').click();
+                const toast = document.getElementById('toast').textContent;
+                window.alert = realAlert;
+                const result = { alerted, visible: visible.slice(), toast };
+                visible = prevVisible; saveVisible(); renderCurList(); renderMain();
+                return result;
+            }""")
+            assert limit == {'alerted': False, 'visible': ['rub'], 'toast': 'Должна остаться хотя бы одна валюта'}
 
             manifest = page.evaluate("""async () => {
                 const r = await fetch('manifest.json');
