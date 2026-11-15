@@ -1,0 +1,37 @@
+# Подготовка к Google Play
+
+## Что уже готово
+
+- `targetSdk 36`, `minSdk 24`, `versionCode 11`, `versionName 1.2.8`.
+- Подписанный APK для проверки и sideload: `konvertor-rub-byn.apk`.
+- Подписанный AAB для Play: `konvertor-rub-byn.aab` (он же в `dist/`),
+  собран через `bundletool` в `build.ps1`.
+- Adaptive icon и round icon (Android 8+), legacy PNG для Android 7.
+- Store-иконка 512×512: `ico.png`.
+- `CHANGELOG.md` с версией 1.2.8.
+- Playwright-тесты: `python tests/test_app.py` или `build.ps1 -RunTests`.
+- Приложение не собирает персональные данные и не содержит рекламы/аналитики;
+  сеть используется только для запросов курсов.
+
+## Что нужно сделать перед публикацией
+
+1. Загрузить AAB в Play Console, включить Play App Signing.
+   Текущий `release.keystore` используется как upload key.
+2. Заполнить store listing: название, описание, скриншоты телефона,
+   feature graphic, категория «Финансы», контактный e-mail.
+3. Указать Data safety: данные не собираются; сетевые запросы к API курсов.
+4. Добавить политику конфиденциальности (можно короткую страницу).
+5. Пройти content rating и проверить ограничения для финансовых приложений.
+6. Протестировать AAB/APK на Android 7, 14 и 15+ (edge-to-edge);
+   для подключённого устройства — `tools/check-device.ps1`, сценарий —
+   `TEST-ANDROID15.md`.
+7. Поднимать `versionCode` перед каждой загрузкой в Play.
+8. Не коммитить `release.keystore`, пароли и `local.properties`.
+
+## Ограничения
+
+- APK подписан самоподписанным ключом и предназначен для установки вручную.
+- Пароль keystore не хранится в репозитории; задаётся через `KEYSTORE_PASS`.
+  Сменить старый слабый пароль можно через `tools/rotate-keystore-password.ps1`,
+  новый пароль хранить в менеджере паролей.
+- Публикация в Play требует аккаунт разработчика и прохождения review.

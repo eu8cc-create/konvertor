@@ -1,4 +1,4 @@
-import functools
+﻿import functools
 import http.server
 import pathlib
 import re
@@ -183,12 +183,19 @@ def main():
             assert auto_visible >= 1
 
             app_back = page.evaluate("""() => {
-                document.getElementById('tabSet').click();
+                document.getElementById('navBtn').click();
+                const setTitle = document.getElementById('appTitle').textContent;
+                const backLabel = document.getElementById('navBtn').getAttribute('aria-label');
                 const handled = appBack();
                 const converterVisible = document.getElementById('viewConv').style.display !== 'none';
-                return { handled, converterVisible, again: appBack() };
+                return {
+                    handled, converterVisible, again: appBack(),
+                    setTitle, backLabel,
+                    title: document.getElementById('appTitle').textContent,
+                    navLabel: document.getElementById('navBtn').getAttribute('aria-label')
+                };
             }""")
-            assert app_back == {'handled': True, 'converterVisible': True, 'again': False}
+            assert app_back == {'handled': True, 'converterVisible': True, 'again': False, 'setTitle': 'Настройки', 'backLabel': 'К конвертеру', 'title': 'Валюты', 'navLabel': 'Настройки'}
 
             chips = page.evaluate("""() => {
                 document.querySelector('#themeChips [data-theme="dark"]').click();
@@ -204,7 +211,7 @@ def main():
             assert chips['stored'] == '4'
 
             settings = page.evaluate("""() => {
-                document.getElementById('tabSet').click();
+                document.getElementById('navBtn').click();
                 const first = document.querySelector('#curList .cur-row.on');
                 const code = first.dataset.code;
                 const codeFirst = first.firstElementChild === first.querySelector('.ccode');

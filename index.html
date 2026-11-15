@@ -119,7 +119,13 @@
     margin-top: 8px;
     border: 1px solid var(--card-line);
   }
-  .app-head { display: flex; align-items: center; gap: 11px; margin-bottom: 14px; }
+  .app-head {
+    display: flex; align-items: center; gap: 11px;
+    margin: -20px -18px 10px; padding: 20px 18px 4px;
+    background: var(--card); position: sticky; top: 0; z-index: 30;
+    border-radius: 24px 24px 0 0;
+    box-shadow: 0 10px 18px -18px rgba(0, 0, 0, .75);
+  }
   .brand-mark {
     width: 40px; height: 40px; flex: 0 0 40px; border-radius: 13px;
     background: var(--brand-gradient); color: var(--brand-fg);
@@ -130,7 +136,7 @@
     width: 21px; height: 21px; fill: none; stroke: currentColor;
     stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round;
   }
-  .brand-copy { min-width: 0; }
+  .brand-copy { min-width: 0; flex: 1; }
   .brand-copy h1 { font-size: 17px; line-height: 1.2; font-weight: 700; letter-spacing: -.2px; }
   .brand-copy p {
     margin-top: 2px; font-size: 11px; line-height: 1.2; color: var(--muted);
@@ -141,22 +147,15 @@
     fill: none; stroke: currentColor; stroke-width: 2;
     stroke-linecap: round; stroke-linejoin: round;
   }
-  .tabs button { display: inline-flex; align-items: center; justify-content: center; gap: 6px; }
-  .tabs {
-    display: flex; gap: 4px; margin-bottom: 14px; padding: 4px;
-    border: 1px solid var(--line); border-radius: 16px; background: var(--soft);
-    position: sticky; top: 0; z-index: 20;
+  .head-action {
+    margin-left: auto; width: 40px; height: 40px; flex: 0 0 40px;
+    display: inline-flex; align-items: center; justify-content: center;
+    border: 1px solid var(--hairline); border-radius: 13px;
+    background: var(--soft); color: var(--muted); cursor: pointer;
+    transition: background .16s ease, color .16s ease, transform .12s ease;
   }
-  .tabs button {
-    flex: 1; min-height: 42px; padding: 9px 8px; font-size: 14px; font-weight: 600;
-    border-radius: 12px; border: none; background: transparent;
-    cursor: pointer; color: var(--muted); transition: background .16s ease, color .16s ease;
-  }
-  .tabs button.active {
-    background: var(--seg-active);
-    color: var(--active-text);
-    box-shadow: var(--seg-shadow);
-  }
+  .head-action:active { transform: scale(.94); background: var(--accent-soft); color: var(--active-text); }
+  .head-action .icon { width: 19px; height: 19px; }
   .rate-box {
     position: relative;
     background: var(--hero-bg);
@@ -401,7 +400,11 @@
     font-size: 13px; font-weight: 600; text-align: center;
   }
   @media (max-width: 360px) {
-    .tabs button { font-size: 13px; padding: 10px 5px; }
+    .set-group { padding: 10px; }
+    .set-title { font-size: 12px; }
+    .cur-row { gap: 6px; }
+    .cur-row .ccode { flex-basis: 30px; min-width: 30px; font-size: 11px; }
+    button.drag { width: 22px; flex-basis: 22px; font-size: 15px; }
     .src-seg button { font-size: 11px; padding: 8px 2px; }
     .quick button { font-size: 12px; }
     .rate-box { font-size: 13px; }
@@ -434,14 +437,11 @@
   <header class="app-head">
     <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h13M14 4l3 3-3 3M20 17H7M10 14l-3 3 3 3"/></svg></div>
     <div class="brand-copy">
-      <h1>Валюты</h1>
-      <p>RUB · BYN · USD · EUR · CNY</p>
+      <h1 id="appTitle">Валюты</h1>
+      <p id="appSub">RUB · BYN · USD · EUR · CNY</p>
     </div>
+    <button class="head-action" id="navBtn" type="button" aria-label="Настройки" title="Настройки"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
   </header>
-  <div class="tabs">
-    <button id="tabConv" class="active"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="2" y="6" width="20" height="12" rx="2"/><circle cx="12" cy="12" r="2.5"/><path d="M6 12h.01M18 12h.01"/></svg>Конвертер</button>
-    <button id="tabSet"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 6h16M4 12h16M4 18h16"/><circle cx="8" cy="6" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="18" r="2"/></svg>Настройки</button>
-  </div>
 
   <div id="viewConv">
     <div id="convHead">
@@ -503,7 +503,7 @@
     </div>
 
     <div class="set-group">
-      <div class="set-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Валюты на главном экране (1–5)</div>
+      <div class="set-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Валюты на экране (1–5)</div>
       <div id="curList"></div>
       <div class="note">⠿ — перетащите для порядка (или ↑/↓ с клавиатуры), переключатель — показать/скрыть.</div>
     </div>
@@ -548,7 +548,7 @@ const FETCH_TIMEOUT = 15000;
 const MAX_AMOUNT = 1e15;
 const AUTO_REFRESH_MS = 60 * 60 * 1000;
 const AUTO_CHECK_MS = 15 * 60 * 1000;
-const APP_VERSION = '1.2.7';
+const APP_VERSION = '1.2.8';
 const COPY_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 const CLEAR_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
 
@@ -1057,12 +1057,24 @@ setInterval(() => {
   else autoRefreshRates();
 }, AUTO_CHECK_MS);
 
-// ---------- Вкладки ----------
-document.getElementById('tabConv').addEventListener('click', () => showTab(true));
-document.getElementById('tabSet').addEventListener('click', () => showTab(false));
+// ---------- Переключение экранов ----------
+const NAV_SET_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="17" r="2"/></svg>';
+const NAV_BACK_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>';
+document.getElementById('navBtn').addEventListener('click', () => {
+  const set = document.getElementById('viewSet');
+  showTab(!!(set && set.style.display !== 'none'));
+});
 function showTab(conv) {
-  document.getElementById('tabConv').classList.toggle('active', conv);
-  document.getElementById('tabSet').classList.toggle('active', !conv);
+  const title = document.getElementById('appTitle');
+  const sub = document.getElementById('appSub');
+  const nav = document.getElementById('navBtn');
+  if (title) title.textContent = conv ? 'Валюты' : 'Настройки';
+  if (sub) sub.textContent = conv ? 'RUB · BYN · USD · EUR · CNY' : 'Курсы, тема и валюты';
+  if (nav) {
+    nav.innerHTML = conv ? NAV_SET_ICON : NAV_BACK_ICON;
+    nav.setAttribute('aria-label', conv ? 'Настройки' : 'К конвертеру');
+    nav.title = conv ? 'Настройки' : 'К конвертеру';
+  }
   document.getElementById('viewConv').style.display = conv ? '' : 'none';
   document.getElementById('viewSet').style.display = conv ? 'none' : '';
   try { window.scrollTo(0, 0); } catch (e) {}
