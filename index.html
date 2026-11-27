@@ -47,8 +47,10 @@
     --bg: #eef1f5;
     --bg-image:
       radial-gradient(80% 55% at 50% -8%, rgba(26, 115, 232, .14), transparent 70%),
-      radial-gradient(45% 35% at 100% 100%, rgba(26, 115, 232, .06), transparent 70%);
+      radial-gradient(35% 28% at 100% 100%, rgba(26, 115, 232, .06), transparent 70%),
+      radial-gradient(35% 28% at 0% 100%, rgba(251, 191, 36, .10), transparent 70%);
     --card: #ffffff; --card-line: rgba(20, 40, 80, .06);
+    --card-border: linear-gradient(135deg, rgba(26, 115, 232, .38), rgba(26, 115, 232, .04) 40%, rgba(251, 191, 36, .12));
     --text: #202124; --muted: #5f6368;
     --line: #dadce0; --soft: #f1f3f4; --setbg: #f7f9fc;
     --hairline: rgba(20, 40, 80, .07);
@@ -61,6 +63,8 @@
     --hero-bg: linear-gradient(135deg, #e7efff 0%, #f4f8ff 55%, #dce9ff 100%);
     --hero-border: rgba(26, 115, 232, .14);
     --hero-text: #26374f; --hero-muted: #5b6f8a; --hero-accent: #174ea6;
+    --hero-chip-bg: rgba(255, 255, 255, .55);
+    --hero-chip-border: rgba(255, 255, 255, .65);
     --focus-ring: rgba(26, 115, 232, .15);
     --flag-ring: rgba(20, 40, 80, .15);
     --brand-gradient: linear-gradient(135deg, #1a73e8, #4f8df7);
@@ -72,8 +76,10 @@
     --bg: #0f1115;
     --bg-image:
       radial-gradient(80% 55% at 50% -8%, rgba(66, 133, 244, .18), transparent 70%),
-      radial-gradient(45% 35% at 100% 100%, rgba(16, 185, 129, .05), transparent 70%);
+      radial-gradient(35% 28% at 100% 100%, rgba(16, 185, 129, .06), transparent 70%),
+      radial-gradient(35% 28% at 0% 100%, rgba(251, 191, 36, .06), transparent 70%);
     --card: #1b1e24; --card-line: rgba(255, 255, 255, .06);
+    --card-border: linear-gradient(135deg, rgba(138, 180, 248, .42), rgba(138, 180, 248, .02) 42%, rgba(251, 191, 36, .12));
     --text: #e8eaed; --muted: #9aa0a6;
     --line: #3a3f46; --soft: #262a31; --setbg: #20242b;
     --hairline: rgba(255, 255, 255, .06);
@@ -88,6 +94,8 @@
       linear-gradient(135deg, #172437 0%, #1d2b40 100%);
     --hero-border: rgba(138, 180, 248, .2);
     --hero-text: #eaf0fb; --hero-muted: #a9bdd9; --hero-accent: #9cc3ff;
+    --hero-chip-bg: rgba(255, 255, 255, .05);
+    --hero-chip-border: rgba(255, 255, 255, .08);
     --focus-ring: rgba(138, 180, 248, .18);
     --flag-ring: rgba(255, 255, 255, .16);
     --brand-gradient: linear-gradient(135deg, #8ab4f8, #6ea8ff);
@@ -112,12 +120,14 @@
   .app {
     width: 100%;
     max-width: 420px;
-    background: var(--card);
+    background:
+      linear-gradient(var(--card), var(--card)) padding-box,
+      var(--card-border) border-box;
     border-radius: 24px;
     padding: 20px 18px;
     box-shadow: var(--shadow);
     margin-top: 8px;
-    border: 1px solid var(--card-line);
+    border: 1px solid transparent;
   }
   .app-head {
     display: flex; align-items: center; gap: 11px;
@@ -131,11 +141,9 @@
     background: var(--brand-gradient); color: var(--brand-fg);
     display: flex; align-items: center; justify-content: center;
     box-shadow: 0 6px 16px rgba(26, 115, 232, .28);
+    padding: 3px; overflow: hidden;
   }
-  .brand-mark svg {
-    width: 21px; height: 21px; fill: none; stroke: currentColor;
-    stroke-width: 2.1; stroke-linecap: round; stroke-linejoin: round;
-  }
+  .brand-mark img { width: 100%; height: 100%; display: block; object-fit: contain; }
   .brand-copy { min-width: 0; flex: 1; }
   .brand-copy h1 { font-size: 17px; line-height: 1.2; font-weight: 700; letter-spacing: -.2px; }
   .brand-copy p {
@@ -161,24 +169,39 @@
     background: var(--hero-bg);
     border: 1px solid var(--hero-border);
     border-radius: 16px;
-    padding: 14px 16px;
+    padding: 12px;
     text-align: center;
     margin-bottom: 12px;
     font-size: 13px;
-    line-height: 1.8;
+    line-height: 1.4;
     color: var(--hero-muted);
     box-shadow: inset 0 1px 0 rgba(255, 255, 255, .07);
     overflow: hidden;
   }
-  .rate-box b { color: var(--hero-accent); font-size: 15px; font-weight: 700; }
-  .rate-note { margin-top: 4px; font-size: 11px; color: var(--orange); font-weight: 600; }
+  .rate-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(104px, 1fr)); gap: 8px; text-align: left; }
+  .rate-item {
+    min-width: 0; padding: 8px 10px; border-radius: 12px;
+    background: var(--hero-chip-bg); border: 1px solid var(--hero-chip-border);
+  }
+  .rate-k { display: block; font-size: 10px; font-weight: 600; color: var(--hero-muted); letter-spacing: .3px; }
+  .rate-v {
+    display: block; margin-top: 2px; color: var(--hero-text);
+    font-size: 16px; font-weight: 700; font-variant-numeric: tabular-nums;
+    white-space: nowrap; overflow: hidden; text-overflow: ellipsis;
+  }
+  .rate-v small { font-size: 10px; font-weight: 600; color: var(--hero-muted); margin-left: 2px; }
+  .rate-empty { padding: 4px 2px; font-size: 12px; color: var(--hero-muted); }
+  .rate-note { margin-top: 6px; font-size: 11px; color: var(--orange); font-weight: 600; text-align: center; }
   .field {
     margin-bottom: 10px; padding: 6px 8px;
     border: 1px solid var(--line); border-radius: 16px;
     background: var(--soft);
     transition: border-color .16s ease, background .16s ease, box-shadow .16s ease;
   }
-  .field.active { border-color: var(--accent); }
+  .field.active {
+    border-color: var(--accent);
+    box-shadow: 0 10px 24px -18px var(--accent);
+  }
   .field:focus-within {
     border-color: var(--accent); background: var(--accent-soft);
     box-shadow: 0 0 0 3px var(--focus-ring);
@@ -420,6 +443,11 @@
     .secondary-actions { gap: 8px; }
     button.mini { font-size: 11px; }
   }
+  @media (hover: hover) {
+    .head-action:hover { background: var(--accent-soft); color: var(--active-text); }
+    button.mini:hover, .quick button:hover { background: var(--soft); color: var(--text); }
+    .cur-row:hover { background: var(--soft); }
+  }
   @media (prefers-reduced-motion: reduce) {
     #viewConv, #viewSet { animation: none; }
     .toast { transition: none; }
@@ -435,7 +463,7 @@
 
 <main class="app">
   <header class="app-head">
-    <div class="brand-mark" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="M4 7h13M14 4l3 3-3 3M20 17H7M10 14l-3 3 3 3"/></svg></div>
+    <div class="brand-mark" aria-hidden="true"><img src="ico.png" alt=""></div>
     <div class="brand-copy">
       <h1 id="appTitle">Валюты</h1>
       <p id="appSub">RUB · BYN · USD · EUR · CNY</p>
@@ -548,7 +576,7 @@ const FETCH_TIMEOUT = 15000;
 const MAX_AMOUNT = 1e15;
 const AUTO_REFRESH_MS = 60 * 60 * 1000;
 const AUTO_CHECK_MS = 15 * 60 * 1000;
-const APP_VERSION = '1.2.8';
+const APP_VERSION = '1.2.9';
 const COPY_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 const CLEAR_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
 
@@ -898,10 +926,11 @@ function updateRateText() {
   const manual = isManualSource(rateSrc);
   const fetched = getFetched(rateSrc);
   const parts = [];
+  const item = (label, value, code) => '<div class="rate-item"><span class="rate-k">' + label + '</span><span class="rate-v">' + value + ' <small>' + code + '</small></span></div>';
   if (visible.indexOf('rub') >= 0) {
-    if (visible.indexOf('byn') >= 0) parts.push('1 RUB = <b>' + rates.byn.toFixed(4) + '</b> BYN');
+    if (visible.indexOf('byn') >= 0) parts.push(item('1 RUB', rates.byn.toFixed(4), 'BYN'));
     ['usd', 'eur', 'cny'].forEach((c) => {
-      if (visible.indexOf(c) >= 0) parts.push('1 ' + c.toUpperCase() + ' = <b>' + rates[c].toFixed(2) + '</b> RUB');
+      if (visible.indexOf(c) >= 0) parts.push(item('1 ' + c.toUpperCase(), rates[c].toFixed(2), 'RUB'));
     });
   } else if (visible.length > 1) {
     const base = visible[0];
@@ -909,13 +938,15 @@ function updateRateText() {
       if (c === base) return;
       const dec = (base === 'byn' || c === 'byn') ? 4 : 2;
       const v = coeff(base, rates) / coeff(c, rates);
-      parts.push('1 ' + base.toUpperCase() + ' = <b>' + v.toFixed(dec) + '</b> ' + c.toUpperCase());
+      parts.push(item('1 ' + base.toUpperCase(), v.toFixed(dec), c.toUpperCase()));
     });
   }
+  let html;
   if (!parts.length) {
-    parts.push(visible.indexOf('rub') >= 0 ? 'Выберите валюты в настройках' : 'Добавьте вторую валюту для сравнения');
+    html = '<div class="rate-empty">' + (visible.indexOf('rub') >= 0 ? 'Выберите валюты в настройках' : 'Добавьте вторую валюту для сравнения') + '</div>';
+  } else {
+    html = '<div class="rate-grid">' + parts.join('') + '</div>';
   }
-  let html = parts.join('<br>');
   if (manual) html += '<div class="rate-note">Курсы изменены вручную</div>';
   else if (!fetched) html += '<div class="rate-note">Стартовые курсы — не из сети</div>';
   document.getElementById('rateText').innerHTML = html;
