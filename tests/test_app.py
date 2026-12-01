@@ -8,7 +8,7 @@ import traceback
 
 from playwright.sync_api import sync_playwright
 
-ROOT = pathlib.Path(__file__).resolve().parents[1]
+ROOT = pathlib.Path(__file__).resolve().parents[1] / 'src'
 APP_VERSION = re.search(r"const APP_VERSION = '([^']+)'", (ROOT / 'index.html').read_text(encoding='utf-8')).group(1)
 
 

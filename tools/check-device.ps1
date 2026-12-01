@@ -1,5 +1,5 @@
 param(
-    [string]$Apk = (Join-Path (Split-Path $PSScriptRoot -Parent) 'konvertor-rub-byn.apk'),
+    [string]$Apk = (Join-Path (Split-Path $PSScriptRoot -Parent) 'dist\konvertor-rub-byn.apk'),
     [string]$OutDir = (Join-Path (Split-Path $PSScriptRoot -Parent) 'dist\device-check')
 )
 

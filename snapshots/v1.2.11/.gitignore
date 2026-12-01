@@ -1,0 +1,17 @@
+# Build output
+dist/
+*.apk
+*.aab
+
+# Secrets
+*.keystore
+*.jks
+keystore-password*
+
+# OS
+Thumbs.db
+.DS_Store
+
+# Python test cache
+__pycache__/
+.pytest_cache/
