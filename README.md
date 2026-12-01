@@ -4,7 +4,7 @@
 нативного Android-приложения (WebView). Поддерживает рынок, НБРБ и ЦБ РФ,
 ручные курсы, тёмную тему, настройки и полный офлайн-режим.
 
-Текущая версия — **1.3.2** (см. `VERSION`).
+Текущая версия — **1.3.3** (см. `VERSION`).
 
 ## Структура проекта
 
@@ -76,8 +76,8 @@ $env:KEYSTORE_PASS = "<пароль из менеджера паролей>"
 Версия хранится в `VERSION` и синхронизируется скриптом:
 
 ```powershell
-.\scripts\version.ps1 -Bump patch      # 1.3.2 -> 1.3.3
-.\scripts\version.ps1 -Bump minor      # 1.3.2 -> 1.4.0
+.\scripts\version.ps1 -Bump patch      # 1.3.3 -> 1.3.4
+.\scripts\version.ps1 -Bump minor      # 1.3.3 -> 1.4.0
 .\scripts\version.ps1 -Version 2.0.0   # задать явно
 ```
 

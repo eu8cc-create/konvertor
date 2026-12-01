@@ -321,6 +321,15 @@ def main():
             assert update_banner['note'] == 'Тестовое обновление'
             assert update_banner['hidden'] is True
 
+            check_error_silent = page.evaluate("""() => {
+                const toast = document.getElementById('toast');
+                toast.textContent = '';
+                toast.classList.remove('show');
+                window.onUpdateStatus(JSON.stringify({ status: 'check_error', message: 'HTTP 404' }));
+                return { text: toast.textContent, shown: toast.classList.contains('show') };
+            }""")
+            assert check_error_silent == {'text': '', 'shown': False}
+
             manifest = page.evaluate("""async () => {
                 const r = await fetch('manifest.json');
                 return r.json();
