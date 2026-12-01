@@ -1,12 +1,12 @@
 {
-    "version":  "1.3.1",
-    "versionCode":  16,
-    "versionName":  "1.3.1",
+    "version":  "1.3.2",
+    "versionCode":  17,
+    "versionName":  "1.3.2",
     "apkUrl":  "https://github.com/eu8cc/konvertor/releases/latest/download/konvertor-rub-byn.apk",
-    "sha256":  "02d8cea8995ea4f5f7da220251bd4e22e1dd831391adf0d181dab0722475ffa1",
+    "sha256":  "d6af7fc0f6ac08cee576bfcab1aadcfa51761afdb7a6c1234998475b7a4a87ce",
     "size":  357709,
     "minSdk":  24,
-    "publishedAt":  "2026-12-01T21:59:24.2644656Z",
-    "notes":  "Добавлена проверка обновлений. В Android-версии доступно обновление из приложения: скачивание APK, проверка SHA-256 и подписи, установка через PackageInstaller. В PWA кнопка обновления обновляет service worker и перезагружает страницу. Добавлен публичный update.json. Версия 1.3.1 (versionCode 16).",
+    "publishedAt":  "2026-12-01T23:10:04.0494449Z",
+    "notes":  "В настройках, в группе «Оформление», добавлен переключатель «Скрывать шапку и кнопки при вводе». Если он включён (по умолчанию), при фокусе на поле суммы скрываются заголовок приложения, сводка курсов и кнопки «Очистить» / «Скопировать всё». Если выключен, шапка и кнопки остаются на экране во время ввода. Настройка сохраняется в `hide_on_edit` (`1|0`) и переживает перезапуск. Версия: `versionCode 17`, `versionName 1.3.2`.",
     "releaseUrl":  "https://github.com/eu8cc/konvertor/releases/latest"
 }

@@ -312,12 +312,28 @@ Set-Content -Encoding ASCII -LiteralPath (Join-Path $Dist 'SHA256SUMS.txt') -Val
 $notes = ''
 $section = [regex]::Match($changelog, ('(?ms)^## ' + [regex]::Escape($versionName) + ' .*?(?=^## )'))
 if ($section.Success) {
-    $noteLines = @($section.Value -split "`r?`n" | Where-Object { $_ -match '^\s*-\s+' } | ForEach-Object {
-        $line = ($_ -replace '^\s*-\s+', '').Trim()
-        if ($line -and $line -notmatch '[.!?]$') { $line += '.' }
-        $line
-    })
-    if ($noteLines.Count -gt 0) { $notes = (($noteLines -join ' ') -replace '\s+', ' ').Trim() }
+    $noteLines = New-Object System.Collections.ArrayList
+    $currentNote = ''
+    foreach ($raw in ($section.Value -split "`r?`n")) {
+        $line = $raw.Trim()
+        if ($line -match '^-\s+') {
+            if ($currentNote) { [void]$noteLines.Add($currentNote) }
+            $currentNote = ($line -replace '^-\s+', '').Trim()
+        } elseif ($line -and $currentNote -and $line -notmatch '^#') {
+            $currentNote += ' ' + $line
+        } elseif (-not $line -and $currentNote) {
+            [void]$noteLines.Add($currentNote)
+            $currentNote = ''
+        }
+    }
+    if ($currentNote) { [void]$noteLines.Add($currentNote) }
+    $cleanNotes = @()
+    foreach ($item in $noteLines) {
+        $text = ($item -replace '\s+', ' ').Trim()
+        if ($text -and $text -notmatch '[.!?]$') { $text += '.' }
+        if ($text) { $cleanNotes += $text }
+    }
+    if ($cleanNotes.Count -gt 0) { $notes = ($cleanNotes -join ' ').Trim() }
 }
 if ($notes.Length -gt 500) { $notes = $notes.Substring(0, 497) + '...' }
 $feed = [ordered]@{

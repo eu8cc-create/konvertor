@@ -85,6 +85,14 @@ def test_index_update_ui():
     assert 'UPDATE_FEED_URL' in text
 
 
+def test_hide_on_edit_setting():
+    text = read(SRC / 'index.html')
+    assert 'id="hideOnEdit"' in text
+    assert 'hide_on_edit' in text
+    assert 'body.editing.hide-on-edit' in text
+    assert 'initHideOnEdit' in text
+
+
 
 def test_versions_consistent():
     version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()

@@ -210,6 +210,49 @@ def main():
             assert chips['roundPressed'] == 'true'
             assert chips['stored'] == '4'
 
+            hide_edit = page.evaluate("""() => {
+                const box = document.getElementById('hideOnEdit');
+                const input = document.getElementById('amt_rub');
+                const head = document.querySelector('.app-head');
+                const actions = document.querySelector('.secondary-actions');
+                const convHead = document.getElementById('convHead');
+                const defaultOn = document.body.classList.contains('hide-on-edit');
+                const pressedDefault = box.getAttribute('aria-checked');
+                input.focus();
+                const hiddenByDefault = getComputedStyle(head).display === 'none'
+                    && getComputedStyle(actions).display === 'none'
+                    && getComputedStyle(convHead).display === 'none';
+                box.click();
+                const shownAfterOff = getComputedStyle(head).display !== 'none'
+                    && getComputedStyle(actions).display !== 'none'
+                    && getComputedStyle(convHead).display !== 'none';
+                const storedOff = store.get('hide_on_edit');
+                input.blur();
+                document.body.classList.remove('editing');
+                box.click();
+                const storedOn = store.get('hide_on_edit');
+                input.focus();
+                const hiddenAgain = getComputedStyle(head).display === 'none'
+                    && getComputedStyle(actions).display === 'none'
+                    && getComputedStyle(convHead).display === 'none';
+                input.blur();
+                document.body.classList.remove('editing');
+                return {
+                    defaultOn, pressedDefault, hiddenByDefault, shownAfterOff, storedOff,
+                    storedOn, hiddenAgain, pressedAfter: box.getAttribute('aria-checked')
+                };
+            }""")
+            assert hide_edit == {
+                'defaultOn': True,
+                'pressedDefault': 'true',
+                'hiddenByDefault': True,
+                'shownAfterOff': True,
+                'storedOff': '0',
+                'storedOn': '1',
+                'hiddenAgain': True,
+                'pressedAfter': 'true'
+            }
+
             settings = page.evaluate("""() => {
                 document.getElementById('navBtn').click();
                 const first = document.querySelector('#curList .cur-row.on');
