@@ -41,6 +41,7 @@ $items = @(
     'scripts',
     'README.md',
     'VERSION',
+    'update.json',
     '.gitignore',
     '.gitattributes'
 )

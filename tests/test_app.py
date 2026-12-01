@@ -250,6 +250,34 @@ def main():
             }""")
             assert limit == {'alerted': False, 'visible': ['rub'], 'toast': 'Должна остаться хотя бы одна валюта'}
 
+            update_banner = page.evaluate("""async () => {
+                const realFetch = window.fetch;
+                window.fetch = (u) => {
+                    if (String(u).indexOf('update.json') >= 0) return Promise.resolve({ ok: true, status: 200, json: async () => ({
+                        version: '99.0.0', versionCode: 99, apkUrl: 'https://example.com/update.apk',
+                        sha256: 'aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa',
+                        notes: 'Тестовое обновление'
+                    }) });
+                    return realFetch(u);
+                };
+                checkForUpdates(true);
+                for (let i = 0; i < 50 && !document.getElementById('updateBox').classList.contains('show'); i++) await new Promise(r => setTimeout(r, 20));
+                const box = document.getElementById('updateBox');
+                const result = {
+                    shown: box.classList.contains('show'),
+                    title: document.getElementById('updateTitle').textContent,
+                    note: document.getElementById('updateNote').textContent
+                };
+                document.getElementById('updateClose').click();
+                result.hidden = !document.getElementById('updateBox').classList.contains('show');
+                window.fetch = realFetch;
+                return result;
+            }""")
+            assert update_banner['shown'] is True
+            assert '99.0.0' in update_banner['title']
+            assert update_banner['note'] == 'Тестовое обновление'
+            assert update_banner['hidden'] is True
+
             manifest = page.evaluate("""async () => {
                 const r = await fetch('manifest.json');
                 return r.json();

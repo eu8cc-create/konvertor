@@ -396,6 +396,27 @@
   }
   #viewConv, #viewSet { animation: fadeIn .18s ease; }
   .about { text-align: center; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  .update-box {
+    display: none; align-items: center; gap: 10px;
+    margin: 0 0 10px; padding: 10px 12px;
+    border-radius: 14px; border: 1px solid var(--active-line);
+    background: var(--accent-soft); color: var(--active-text);
+  }
+  .update-box.show { display: flex; }
+  .update-copy { flex: 1; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
+  .update-copy strong { font-size: 13px; line-height: 1.2; }
+  .update-copy span { font-size: 11px; color: var(--muted); overflow: hidden; text-overflow: ellipsis; white-space: nowrap; }
+  .update-btn {
+    flex: 0 0 auto; min-height: 34px; padding: 0 12px; border: 0; border-radius: 9px;
+    background: var(--accent); color: var(--on-accent); font-size: 12px; font-weight: 700;
+    cursor: pointer;
+  }
+  .update-btn:disabled { opacity: .65; cursor: default; }
+  .update-close {
+    flex: 0 0 auto; width: 28px; height: 34px; border: 0; border-radius: 8px;
+    background: transparent; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer;
+  }
+  body.editing #updateBox { display: none; }
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   html[data-font="large"] input.amount { height: 52px; font-size: 26px; padding: 8px 76px 8px 4px; }
   html[data-font="large"] .flag { height: 52px; gap: 6px; }
@@ -465,6 +486,15 @@
     </div>
     <button class="head-action" id="navBtn" type="button" aria-label="Настройки" title="Настройки"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
   </header>
+
+  <div id="updateBox" class="update-box" role="status" aria-live="polite">
+    <div class="update-copy">
+      <strong id="updateTitle"></strong>
+      <span id="updateNote"></span>
+    </div>
+    <button id="updateBtn" class="update-btn" type="button">Обновить</button>
+    <button id="updateClose" class="update-close" type="button" aria-label="Позже">×</button>
+  </div>
 
   <div id="viewConv">
     <div id="convHead">
@@ -571,7 +601,7 @@ const FETCH_TIMEOUT = 15000;
 const MAX_AMOUNT = 1e15;
 const AUTO_REFRESH_MS = 60 * 60 * 1000;
 const AUTO_CHECK_MS = 15 * 60 * 1000;
-const APP_VERSION = '1.3.0';
+const APP_VERSION = '1.3.1';
 const COPY_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 const CLEAR_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
 
@@ -1480,6 +1510,124 @@ function updateRatesFromNet() {
 }
 document.getElementById('updateRateBtn').addEventListener('click', () => { tick(); updateRatesFromNet(); });
 
+// ---------- Проверка обновлений ----------
+const UPDATE_FEED_URL = 'https://raw.githubusercontent.com/eu8cc/konvertor/main/update.json';
+const UPDATE_FEED_FALLBACK = 'https://github.com/eu8cc/konvertor/releases/latest/download/update.json';
+const UPDATE_CHECK_INTERVAL = 6 * 60 * 60 * 1000;
+let updateInfo = null;
+let updateBusy = false;
+
+function versionParts(v) {
+  return String(v || '').split('.').map(function (x) { return parseInt(x, 10) || 0; });
+}
+function isNewerVersion(remote, local) {
+  const a = versionParts(remote);
+  const b = versionParts(local);
+  for (let i = 0; i < 3; i++) {
+    if ((a[i] || 0) > (b[i] || 0)) return true;
+    if ((a[i] || 0) < (b[i] || 0)) return false;
+  }
+  return false;
+}
+function updateSetStatus(text, disabled) {
+  const btn = document.getElementById('updateBtn');
+  if (!btn) return;
+  btn.textContent = text;
+  btn.disabled = !!disabled;
+}
+function updateHide() {
+  const box = document.getElementById('updateBox');
+  if (box) box.classList.remove('show');
+  updateInfo = null;
+  updateBusy = false;
+  updateSetStatus('Обновить', false);
+}
+function updateShow(info) {
+  const box = document.getElementById('updateBox');
+  if (!box) return;
+  document.getElementById('updateTitle').textContent = 'Доступна версия ' + info.version;
+  document.getElementById('updateNote').textContent = info.notes || 'Нажмите «Обновить», чтобы установить новую версию.';
+  box.classList.add('show');
+}
+function updateApply(info) {
+  if (!info || !info.version) return;
+  if (!isNewerVersion(info.version, APP_VERSION)) return;
+  updateInfo = info;
+  updateBusy = false;
+  updateSetStatus('Обновить', false);
+  updateShow(info);
+}
+window.onUpdateStatus = function (json) {
+  let d;
+  try { d = JSON.parse(json); } catch (e) { return; }
+  if (!d || !d.status) return;
+  if (d.status === 'available') { updateApply(d); return; }
+  if (d.status === 'latest') return;
+  if (d.status === 'downloading') {
+    updateSetStatus('Скачивание ' + (d.progress == null ? '' : d.progress + '%'), true);
+    return;
+  }
+  if (d.status === 'verifying') { updateSetStatus('Проверка...', true); return; }
+  if (d.status === 'installing') { updateSetStatus('Установка...', true); return; }
+  if (d.status === 'permission') {
+    updateBusy = false;
+    updateSetStatus('Разрешить установку', false);
+    flashStatus('Разрешите установку приложений из этого источника');
+    return;
+  }
+  if (d.status === 'error' || d.status === 'check_error') {
+    updateBusy = false;
+    updateSetStatus('Повторить', false);
+    flashStatus('Обновление: ' + (d.message || 'ошибка'));
+  }
+};
+function checkForUpdates(force) {
+  const last = parseInt(store.get('update_checked') || '0', 10);
+  if (!force && last && (Date.now() - last) < UPDATE_CHECK_INTERVAL) return;
+  store.set('update_checked', String(Date.now()));
+  if (window.Update && window.Update.checkForUpdates) {
+    try { window.Update.checkForUpdates(); } catch (e) {}
+    return;
+  }
+  const urls = [UPDATE_FEED_URL, UPDATE_FEED_FALLBACK];
+  function tryNext(i) {
+    if (i >= urls.length) return;
+    fetch(urls[i] + (urls[i].indexOf('?') >= 0 ? '&' : '?') + 't=' + Date.now(), { cache: 'no-store' })
+      .then(function (r) { if (!r.ok) throw new Error('HTTP ' + r.status); return r.json(); })
+      .then(function (data) { updateApply(data); })
+      .catch(function () { tryNext(i + 1); });
+  }
+  tryNext(0);
+}
+function startUpdate() {
+  if (!updateInfo || updateBusy) return;
+  updateBusy = true;
+  if (window.Update && window.Update.downloadAndInstall) {
+    updateSetStatus('Подготовка...', true);
+    try {
+      window.Update.downloadAndInstall(updateInfo.apkUrl || '', updateInfo.sha256 || '');
+    } catch (e) {
+      updateBusy = false;
+      updateSetStatus('Повторить', false);
+      flashStatus('Не удалось начать обновление');
+    }
+    return;
+  }
+  // В браузере/PWA: обновляем service worker и перезагружаем страницу.
+  updateSetStatus('Обновление...', true);
+  const done = function () { location.reload(); };
+  if ('serviceWorker' in navigator) {
+    navigator.serviceWorker.getRegistration().then(function (reg) {
+      return reg ? reg.update() : null;
+    }).catch(function () {}).then(done);
+  } else {
+    done();
+  }
+}
+document.getElementById('updateBtn').addEventListener('click', startUpdate);
+document.getElementById('updateClose').addEventListener('click', updateHide);
+window.addEventListener('online', function () { checkForUpdates(true); });
+
 // ---------- Запуск ----------
 function migrate() {
   const srcs = ['erapi', 'nbrb', 'cbr'];
@@ -1519,6 +1667,7 @@ function migrate() {
     store.set('auto_update', on ? '1' : '0');
   });
   autoRefreshRates();
+  setTimeout(function () { checkForUpdates(false); }, 1200);
   } catch (e) {
     const fatal = document.getElementById('fatal');
     if (fatal) {

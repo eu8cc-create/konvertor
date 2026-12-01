@@ -18,6 +18,7 @@ import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
     private WebView webView;
+    private UpdateManager updateManager;
 
     // Мост для JS: надёжное хранение настроек (localStorage для file:// в WebView
     // на части устройств не переживает перезапуск, SharedPreferences — переживает)
@@ -73,6 +74,8 @@ public class MainActivity extends Activity {
 
         webView.addJavascriptInterface(new Prefs(this), "Prefs");
         webView.addJavascriptInterface(new Ui(this), "Ui");
+        updateManager = new UpdateManager(this, webView);
+        webView.addJavascriptInterface(updateManager, "Update");
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
@@ -96,6 +99,15 @@ public class MainActivity extends Activity {
         if (webView != null) {
             webView.evaluateJavascript("window.autoRefreshRates && window.autoRefreshRates()", null);
         }
+        if (updateManager != null) {
+            updateManager.onResume();
+        }
+    }
+
+    @Override
+    protected void onDestroy() {
+        if (updateManager != null) updateManager.shutdown();
+        super.onDestroy();
     }
 
     private void applyEdgeToEdge() {

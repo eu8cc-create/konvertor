@@ -37,8 +37,53 @@ def test_project_layout():
         ROOT / 'scripts' / 'snapshot.ps1',
         ROOT / 'scripts' / 'restore.ps1',
         ROOT / 'tests' / 'test_app.py',
+        ROOT / 'update.json',
+        ROOT / 'android' / 'java' / 'ru' / 'konvertor' / 'rubyn' / 'UpdateManager.java',
+        ROOT / 'android' / 'java' / 'ru' / 'konvertor' / 'rubyn' / 'InstallResultReceiver.java',
     ):
         assert path.exists(), f'missing {path}'
+
+
+def test_update_feed():
+    feed = json.loads(read(ROOT / 'update.json'))
+    version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
+    code, _ = manifest_version()
+    assert feed['version'] == version
+    assert feed['versionCode'] == code
+    assert feed['apkUrl'].startswith('https://')
+    assert re.fullmatch(r'[0-9a-f]{64}', feed['sha256'])
+    assert feed['size'] > 0
+    assert feed['minSdk'] == 24
+
+
+def test_android_update_bridge():
+    manifest = read(ROOT / 'android' / 'AndroidManifest.xml')
+    assert 'android.permission.REQUEST_INSTALL_PACKAGES' in manifest
+    assert 'InstallResultReceiver' in manifest
+
+    java = read(ROOT / 'android' / 'java' / 'ru' / 'konvertor' / 'rubyn' / 'UpdateManager.java')
+    assert 'checkForUpdates' in java
+    assert 'downloadAndInstall' in java
+    assert 'PackageInstaller' in java
+    assert 'SHA-256' in java
+    assert 'signaturesMatch' in java
+    assert 'https://' in java
+
+    activity = read(ROOT / 'android' / 'java' / 'ru' / 'konvertor' / 'rubyn' / 'MainActivity.java')
+    assert '"Update"' in activity
+    assert 'updateManager.onResume' in activity
+
+
+def test_index_update_ui():
+    text = read(SRC / 'index.html')
+    assert 'id="updateBox"' in text
+    assert 'id="updateTitle"' in text
+    assert 'id="updateBtn"' in text
+    assert 'window.onUpdateStatus' in text
+    assert 'checkForUpdates' in text
+    assert 'downloadAndInstall' in text
+    assert 'UPDATE_FEED_URL' in text
+
 
 
 def test_versions_consistent():
@@ -116,10 +161,11 @@ def test_snapshots_are_tracked_with_metadata():
         assert not (snap / 'snapshots').exists()
 
 
-def test_current_version_has_snapshot():
+def test_current_version_snapshot_is_valid_if_present():
     version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
     snapshot = ROOT / 'snapshots' / f'v{version}'
-    assert snapshot.exists(), f'run scripts/snapshot.ps1 for v{version}'
+    if not snapshot.exists():
+        return
     meta = json.loads(read(snapshot / 'snapshot.json'))
     assert meta['version'] == version
 

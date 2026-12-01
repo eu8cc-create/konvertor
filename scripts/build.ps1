@@ -26,6 +26,7 @@ $ChangelogPath = Join-Path $Root 'docs\CHANGELOG.md'
 $TestsDir = Join-Path $Root 'tests'
 $SnapshotScript = Join-Path $PSScriptRoot 'snapshot.ps1'
 $VersionPath = Join-Path $Root 'VERSION'
+$UpdateJsonPath = Join-Path $Root 'update.json'
 $Dist = Join-Path $Root 'dist'
 $ApkOut = Join-Path $Dist 'konvertor-rub-byn.apk'
 $AabOut = Join-Path $Dist 'konvertor-rub-byn.aab'
@@ -44,7 +45,7 @@ function Get-Sha256File([string]$Path) {
 
 Write-Host '== Converter build =='
 
-foreach ($path in @($IndexPath, $IcoPath, $ManifestJsonPath, $SwPath, $ChangelogPath, $VersionPath, $AndroidSource, $MakeModule)) {
+foreach ($path in @($IndexPath, $IcoPath, $ManifestJsonPath, $SwPath, $ChangelogPath, $VersionPath, $UpdateJsonPath, $AndroidSource, $MakeModule)) {
     if (-not (Test-Path -LiteralPath $path)) { Fail "Missing: $path" }
 }
 
@@ -200,7 +201,7 @@ $javaFiles = @(
     (Get-ChildItem -LiteralPath $gen -Recurse -Filter *.java | ForEach-Object { $_.FullName })
     (Get-ChildItem -LiteralPath (Join-Path $AppRoot 'java') -Recurse -Filter *.java | ForEach-Object { $_.FullName })
 )
-& $javac -classpath $AndroidJar -d $classes $javaFiles
+& $javac -encoding UTF-8 -classpath $AndroidJar -d $classes $javaFiles
 Check-Exit 'javac'
 
 $classFiles = @(Get-ChildItem -LiteralPath $classes -Recurse -Filter *.class | ForEach-Object { $_.FullName })
@@ -306,6 +307,35 @@ Set-Content -Encoding ASCII -LiteralPath (Join-Path $Dist 'SHA256SUMS.txt') -Val
     "$apkHash  konvertor-rub-byn.apk"
     "$aabHash  konvertor-rub-byn.aab"
 )
+
+# Публичный фид обновлений для приложения и PWA.
+$notes = ''
+$section = [regex]::Match($changelog, ('(?ms)^## ' + [regex]::Escape($versionName) + ' .*?(?=^## )'))
+if ($section.Success) {
+    $noteLines = @($section.Value -split "`r?`n" | Where-Object { $_ -match '^\s*-\s+' } | ForEach-Object {
+        $line = ($_ -replace '^\s*-\s+', '').Trim()
+        if ($line -and $line -notmatch '[.!?]$') { $line += '.' }
+        $line
+    })
+    if ($noteLines.Count -gt 0) { $notes = (($noteLines -join ' ') -replace '\s+', ' ').Trim() }
+}
+if ($notes.Length -gt 500) { $notes = $notes.Substring(0, 497) + '...' }
+$feed = [ordered]@{
+    version = $versionName
+    versionCode = $versionCode
+    versionName = $versionName
+    apkUrl = 'https://github.com/eu8cc/konvertor/releases/latest/download/konvertor-rub-byn.apk'
+    sha256 = $apkHash
+    size = (Get-Item -LiteralPath $ApkOut).Length
+    minSdk = $minSdk
+    publishedAt = (Get-Date).ToUniversalTime().ToString('o')
+    notes = $notes
+    releaseUrl = 'https://github.com/eu8cc/konvertor/releases/latest'
+}
+$feedJson = ($feed | ConvertTo-Json) + "`r`n"
+$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+[System.IO.File]::WriteAllText($UpdateJsonPath, $feedJson, $utf8NoBom)
+Copy-Item -Force -LiteralPath $UpdateJsonPath -Destination (Join-Path $Dist 'update.json')
 
 if ($RunTests) {
     Write-Host 'Running project tests...'

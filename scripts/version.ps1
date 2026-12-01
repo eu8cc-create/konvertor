@@ -86,7 +86,21 @@ if (Test-Path -LiteralPath $changelogPath) {
     Write-Utf8Text $changelogPath $changelog
 }
 
+$updatePath = Join-Path $Root 'update.json'
+if (Test-Path -LiteralPath $updatePath) {
+    try {
+        $feed = Read-Utf8Text $updatePath | ConvertFrom-Json
+        $feed.version = $newVersion
+        $feed.versionCode = $newCode
+        $feed.versionName = $newVersion
+        $feed.publishedAt = (Get-Date).ToUniversalTime().ToString('o')
+        Write-Utf8Text $updatePath (($feed | ConvertTo-Json) + "`r`n")
+    } catch {
+        Write-Warning "Could not update update.json: $($_.Exception.Message)"
+    }
+}
+
 Write-Host "Version: $current -> $newVersion"
 Write-Host "versionCode: $($manifest.Code) -> $newCode"
-Write-Host 'Updated: VERSION, src/index.html, src/sw.js, android/AndroidManifest.xml, docs/PLAY.md, docs/CHANGELOG.md'
+Write-Host 'Updated: VERSION, src/index.html, src/sw.js, android/AndroidManifest.xml, docs/PLAY.md, docs/CHANGELOG.md, update.json'
 Write-Host 'Review docs before release, then run scripts\build.ps1 -CheckOnly -RunTests.'
