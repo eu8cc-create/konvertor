@@ -1,5 +1,8 @@
 # Подготовка к Google Play
 
+> Подробная инструкция по Play Protect, установке и прохождению review:
+> [`GOOGLE-PLAY-INSTALL.md`](GOOGLE-PLAY-INSTALL.md).
+
 ## Что уже готово
 
 - `targetSdk 36`, `minSdk 24`, `versionCode 22`, `versionName 1.3.7`.
