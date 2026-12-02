@@ -74,6 +74,10 @@ def test_android_update_bridge():
     assert '"Update"' in activity
     assert 'updateManager.onResume' in activity
 
+    receiver = read(ROOT / 'android' / 'java' / 'ru' / 'konvertor' / 'rubyn' / 'InstallResultReceiver.java')
+    assert 'STATUS_PENDING_USER_ACTION' in receiver
+    assert 'EXTRA_INTENT' in receiver
+
 
 def test_index_update_ui():
     text = read(SRC / 'index.html')
