@@ -94,6 +94,16 @@ def test_hide_on_edit_setting():
     assert 'initHideOnEdit' in text
 
 
+def test_new_currencies():
+    text = read(SRC / 'index.html')
+    for code in ('pln', 'kzt', 'nok'):
+        assert re.search(r'\b' + code + r':\s*\{', text), code
+        assert "'" + code + "'" in text
+    manifest = json.loads(read(SRC / 'manifest.json'))
+    for code in ('PLN', 'KZT', 'NOK'):
+        assert code in manifest['name']
+
+
 
 def test_versions_consistent():
     version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()

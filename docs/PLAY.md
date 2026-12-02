@@ -2,7 +2,7 @@
 
 ## Что уже готово
 
-- `targetSdk 36`, `minSdk 24`, `versionCode 19`, `versionName 1.3.4`.
+- `targetSdk 36`, `minSdk 24`, `versionCode 20`, `versionName 1.3.5`.
 - Подписанный APK для проверки и sideload: `dist/konvertor-rub-byn.apk`
   (версия с номером — `dist/konvertor-rub-byn-1.3.0.apk`).
 - Подписанный AAB для Play: `dist/konvertor-rub-byn.aab` (он же
@@ -10,7 +10,7 @@
   в `scripts/build.ps1`.
 - Adaptive icon и round icon (Android 8+), legacy PNG для Android 7.
 - Store-иконка 512×512: `src/ico.png`.
-- `docs/CHANGELOG.md` с версией 1.3.4.
+- `docs/CHANGELOG.md` с версией 1.3.5.
 - Playwright-тесты: `python tests/test_app.py`; быстрые проверки проекта —
   `python -m pytest tests/test_project.py`; всё вместе — `scripts/build.ps1 -RunTests`.
 - Встроенная проверка обновлений для sideload-APK. Для сборки в Google Play

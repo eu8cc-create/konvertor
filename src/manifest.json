@@ -1,6 +1,6 @@
 {
   "id": "index.html",
-  "name": "Конвертер валют — RUB, BYN, USD, EUR, CNY",
+  "name": "Конвертер валют — RUB, BYN, USD, EUR, CNY, PLN, KZT, NOK",
   "short_name": "Валюты",
   "description": "Конвертер валют с курсами рынка, НБРБ и ЦБ РФ. Работает офлайн.",
   "lang": "ru",

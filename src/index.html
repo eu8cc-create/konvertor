@@ -3,7 +3,7 @@
 <head>
 <meta charset="UTF-8">
 <meta name="viewport" content="width=device-width, initial-scale=1.0">
-<meta name="description" content="Конвертер валют RUB, BYN, USD, EUR и CNY с курсами рынка, НБРБ и ЦБ РФ. Работает офлайн.">
+<meta name="description" content="Конвертер валют RUB, BYN, USD, EUR, CNY, PLN, KZT и NOK с курсами рынка, НБРБ и ЦБ РФ. Работает офлайн.">
 <title>Конвертер валют</title>
 <link rel="manifest" href="manifest.json">
 <meta id="themeColor" name="theme-color" content="#1a73e8">
@@ -482,7 +482,7 @@
     <div class="brand-mark" aria-hidden="true"><img src="ico.png" alt=""></div>
     <div class="brand-copy">
       <h1 id="appTitle">Валюты</h1>
-      <p id="appSub">RUB · BYN · USD · EUR · CNY</p>
+      <p id="appSub">RUB · BYN · USD · EUR · CNY · PLN · KZT · NOK</p>
     </div>
     <button class="head-action" id="navBtn" type="button" aria-label="Настройки" title="Настройки"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
   </header>
@@ -557,7 +557,7 @@
     </div>
 
     <div class="set-group">
-      <div class="set-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Валюты на экране (1–5)</div>
+      <div class="set-title"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M8 6h13M8 12h13M8 18h13"/><circle cx="4" cy="6" r="1"/><circle cx="4" cy="12" r="1"/><circle cx="4" cy="18" r="1"/></svg>Валюты на экране (1–8)</div>
       <div id="curList"></div>
       <div class="note">⠿ — перетащите для порядка (или ↑/↓ с клавиатуры), переключатель — показать/скрыть.</div>
     </div>
@@ -568,6 +568,9 @@
       <div class="mrow"><label for="m_usd">RUB за 1 USD</label><input id="m_usd" type="number" step="any" min="0"></div>
       <div class="mrow"><label for="m_eur">RUB за 1 EUR</label><input id="m_eur" type="number" step="any" min="0"></div>
       <div class="mrow"><label for="m_cny">RUB за 1 CNY</label><input id="m_cny" type="number" step="any" min="0"></div>
+      <div class="mrow"><label for="m_pln">RUB за 1 PLN</label><input id="m_pln" type="number" step="any" min="0"></div>
+      <div class="mrow"><label for="m_kzt">RUB за 1 KZT</label><input id="m_kzt" type="number" step="any" min="0"></div>
+      <div class="mrow"><label for="m_nok">RUB за 1 NOK</label><input id="m_nok" type="number" step="any" min="0"></div>
       <div class="note">Сохраняются для текущего источника.</div>
     </details>
 
@@ -585,24 +588,30 @@ const CURS = {
   byn: { sym: 'Br', cls: 'byn', name: 'Белорусские рубли (BYN)', short: 'Белорусский рубль', presets: [10, 100] },
   usd: { sym: '$', cls: 'usd', name: 'Доллары США (USD)', short: 'Доллар США', presets: [1, 10] },
   eur: { sym: '€', cls: 'eur', name: 'Евро (EUR)', short: 'Евро', presets: [1, 10] },
-  cny: { sym: '¥', cls: 'cny', name: 'Юани (CNY)', short: 'Юань', presets: [10, 100] }
+  cny: { sym: '¥', cls: 'cny', name: 'Юани (CNY)', short: 'Юань', presets: [10, 100] },
+  pln: { sym: 'zł', cls: 'pln', name: 'Польские злотые (PLN)', short: 'Польский злотый', presets: [10, 100] },
+  kzt: { sym: '₸', cls: 'kzt', name: 'Казахстанские тенге (KZT)', short: 'Казахстанский тенге', presets: [1000, 10000] },
+  nok: { sym: 'kr', cls: 'nok', name: 'Норвежские кроны (NOK)', short: 'Норвежская крона', presets: [10, 100] }
 };
-const ALL = ['rub', 'byn', 'usd', 'eur', 'cny'];
+const ALL = ['rub', 'byn', 'usd', 'eur', 'cny', 'pln', 'kzt', 'nok'];
 const FLAG_SVG = {
   rub: '<svg class="flag-img" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#fff"/><rect y="5.33" width="24" height="5.34" fill="#0039a6"/><rect y="10.67" width="24" height="5.33" fill="#d52b1e"/></svg>',
   byn: '<svg class="flag-img" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#c8102e"/><rect y="10.67" width="24" height="5.33" fill="#009639"/><rect width="5" height="16" fill="#fff"/><path d="M2.5 1.6 4 3 2.5 4.4 1 3zM2.5 6.1 4 7.5 2.5 8.9 1 7.5zM2.5 10.6 4 12 2.5 13.4 1 12z" fill="#c8102e"/></svg>',
   usd: '<svg class="flag-img" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#fff"/><g fill="#b22234"><rect width="24" height="1.23"/><rect y="2.46" width="24" height="1.23"/><rect y="4.92" width="24" height="1.23"/><rect y="7.38" width="24" height="1.23"/><rect y="9.85" width="24" height="1.23"/><rect y="12.31" width="24" height="1.23"/><rect y="14.77" width="24" height="1.23"/></g><rect width="10" height="8.62" fill="#3c3b6e"/><g fill="#fff"><circle cx="1.6" cy="1.5" r=".38"/><circle cx="3.8" cy="1.5" r=".38"/><circle cx="6" cy="1.5" r=".38"/><circle cx="8.2" cy="1.5" r=".38"/><circle cx="2.7" cy="3.1" r=".38"/><circle cx="4.9" cy="3.1" r=".38"/><circle cx="7.1" cy="3.1" r=".38"/><circle cx="1.6" cy="4.7" r=".38"/><circle cx="3.8" cy="4.7" r=".38"/><circle cx="6" cy="4.7" r=".38"/><circle cx="8.2" cy="4.7" r=".38"/><circle cx="2.7" cy="6.3" r=".38"/><circle cx="4.9" cy="6.3" r=".38"/><circle cx="7.1" cy="6.3" r=".38"/></g></svg>',
   eur: '<svg class="flag-img" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#003399"/><g fill="#ffcc00"><circle cx="12" cy="3.5" r=".55"/><circle cx="14.25" cy="4.1" r=".55"/><circle cx="15.9" cy="5.75" r=".55"/><circle cx="16.5" cy="8" r=".55"/><circle cx="15.9" cy="10.25" r=".55"/><circle cx="14.25" cy="11.9" r=".55"/><circle cx="12" cy="12.5" r=".55"/><circle cx="9.75" cy="11.9" r=".55"/><circle cx="8.1" cy="10.25" r=".55"/><circle cx="7.5" cy="8" r=".55"/><circle cx="8.1" cy="5.75" r=".55"/><circle cx="9.75" cy="4.1" r=".55"/></g></svg>',
-  cny: '<svg class="flag-img" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#de2910"/><path d="M5 2.1l.85 1.95 2.15.22-1.62 1.42.48 2.11L5 6.73 3.14 7.8l.48-2.11L2 4.27l2.15-.22z" fill="#ffde00"/><g fill="#ffde00"><circle cx="9.2" cy="3" r=".5"/><circle cx="10.8" cy="4.9" r=".5"/><circle cx="10.8" cy="7.1" r=".5"/><circle cx="9.2" cy="9" r=".5"/></g></svg>'
+  cny: '<svg class="flag-img" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#de2910"/><path d="M5 2.1l.85 1.95 2.15.22-1.62 1.42.48 2.11L5 6.73 3.14 7.8l.48-2.11L2 4.27l2.15-.22z" fill="#ffde00"/><g fill="#ffde00"><circle cx="9.2" cy="3" r=".5"/><circle cx="10.8" cy="4.9" r=".5"/><circle cx="10.8" cy="7.1" r=".5"/><circle cx="9.2" cy="9" r=".5"/></g></svg>',
+  pln: '<svg class="flag-img" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="8" fill="#fff"/><rect y="8" width="24" height="8" fill="#dc143c"/></svg>',
+  kzt: '<svg class="flag-img" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#00afca"/><circle cx="12" cy="8" r="2.4" fill="#fec50c"/><g stroke="#fec50c" stroke-width=".7" stroke-linecap="round"><path d="M12 3.1v1.1M12 11.8v1.1M7.1 8h1.1M15.8 8h1.1M8.5 4.5l.8.8M14.7 10.7l.8.8M15.5 4.5l-.8.8M9.3 10.7l-.8.8"/></g></svg>',
+  nok: '<svg class="flag-img" viewBox="0 0 24 16" aria-hidden="true"><rect width="24" height="16" fill="#ba0c2f"/><rect x="6" width="3.2" height="16" fill="#fff"/><rect y="6.4" width="24" height="3.2" fill="#fff"/><rect x="7.1" width="1" height="16" fill="#00205b"/><rect y="7.5" width="24" height="1" fill="#00205b"/></svg>'
 };
-const DEF_RATES = { byn: 0.0364, usd: 82.7, eur: 91.9, cny: 12.4 }; // стартовые, 13.11.2026
+const DEF_RATES = { byn: 0.0363, usd: 82.802, eur: 90.22, cny: 12.376, pln: 20.281, kzt: 0.1822, nok: 8.443 }; // стартовые, 02.12.2026
 const SRC_NAMES = { erapi: 'Рынок (er-api)', nbrb: 'Нацбанк РБ', cbr: 'ЦБ РФ' };
 const SRC_SHORT = { erapi: 'Рынок', nbrb: 'НБРБ', cbr: 'ЦБ РФ' };
 const FETCH_TIMEOUT = 15000;
 const MAX_AMOUNT = 1e15;
 const AUTO_REFRESH_MS = 60 * 60 * 1000;
 const AUTO_CHECK_MS = 15 * 60 * 1000;
-const APP_VERSION = '1.3.4';
+const APP_VERSION = '1.3.5';
 const COPY_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 const CLEAR_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
 
@@ -743,7 +752,7 @@ function loadVisible() {
     const a = JSON.parse(store.get('visible_curs') || '');
     if (Array.isArray(a)) {
       const f = a.filter((c) => CURS[c]);
-      if (f.length >= 1 && f.length <= 5) return f;
+      if (f.length >= 1 && f.length <= ALL.length) return f;
     }
   } catch (e) {}
   return ['rub', 'byn', 'usd'];
@@ -752,11 +761,11 @@ function saveVisible() { store.set('visible_curs', JSON.stringify(visible)); }
 
 // ---------- Курсы (всё через базу RUB) ----------
 function getRates() {
-  const r = { byn: DEF_RATES.byn, usd: DEF_RATES.usd, eur: DEF_RATES.eur, cny: DEF_RATES.cny };
+  const r = { byn: DEF_RATES.byn, usd: DEF_RATES.usd, eur: DEF_RATES.eur, cny: DEF_RATES.cny, pln: DEF_RATES.pln, kzt: DEF_RATES.kzt, nok: DEF_RATES.nok };
   try {
     const s = JSON.parse(store.get(srcKey(rateSrc) + 'rates') || 'null');
     if (s) {
-      ['byn', 'usd', 'eur', 'cny'].forEach((k) => {
+      ['byn', 'usd', 'eur', 'cny', 'pln', 'kzt', 'nok'].forEach((k) => {
         const v = parseFloat(s[k]);
         if (v > 0 && !(k === 'byn' && v >= 1)) r[k] = v;
       });
@@ -972,15 +981,18 @@ function updateRateText() {
   const item = (label, value, code) => '<div class="rate-item"><span class="rate-k">' + label + '</span><span class="rate-v">' + value + ' <small>' + code + '</small></span></div>';
   if (visible.indexOf('rub') >= 0) {
     if (visible.indexOf('byn') >= 0) parts.push(item('1 RUB', rates.byn.toFixed(4), 'BYN'));
-    ['usd', 'eur', 'cny'].forEach((c) => {
-      if (visible.indexOf(c) >= 0) parts.push(item('1 ' + c.toUpperCase(), rates[c].toFixed(2), 'RUB'));
+    ['usd', 'eur', 'cny', 'pln', 'kzt', 'nok'].forEach((c) => {
+      if (visible.indexOf(c) >= 0) {
+        const dec = rates[c] < 1 ? 4 : 2;
+        parts.push(item('1 ' + c.toUpperCase(), rates[c].toFixed(dec), 'RUB'));
+      }
     });
   } else if (visible.length > 1) {
     const base = visible[0];
     visible.forEach((c) => {
       if (c === base) return;
-      const dec = (base === 'byn' || c === 'byn') ? 4 : 2;
       const v = coeff(base, rates) / coeff(c, rates);
+      const dec = (base === 'byn' || c === 'byn' || v < 1) ? 4 : 2;
       parts.push(item('1 ' + base.toUpperCase(), v.toFixed(dec), c.toUpperCase()));
     });
   }
@@ -1143,7 +1155,7 @@ function showTab(conv) {
   const sub = document.getElementById('appSub');
   const nav = document.getElementById('navBtn');
   if (title) title.textContent = conv ? 'Валюты' : 'Настройки';
-  if (sub) sub.textContent = conv ? 'RUB · BYN · USD · EUR · CNY' : 'Курсы, тема и валюты';
+  if (sub) sub.textContent = conv ? 'RUB · BYN · USD · EUR · CNY · PLN · KZT · NOK' : 'Курсы, тема и валюты';
   if (nav) {
     nav.innerHTML = conv ? NAV_SET_ICON : NAV_BACK_ICON;
     nav.setAttribute('aria-label', conv ? 'Настройки' : 'К конвертеру');
@@ -1327,9 +1339,9 @@ function toggleCur(code) {
     visible.splice(i, 1);
     if (lastEdited === code) lastEdited = visible[0];
   } else {
-    if (visible.length >= 5) {
+    if (visible.length >= ALL.length) {
       tick();
-      flashStatus('Максимум 5 валют');
+      flashStatus('Максимум ' + ALL.length + ' валют');
       return;
     }
     visible.push(code);
@@ -1350,8 +1362,14 @@ function syncManual() {
   if (me) me.value = fmt(r.eur, 6);
   const mc = document.getElementById('m_cny');
   if (mc) mc.value = fmt(r.cny, 6);
+  const mp = document.getElementById('m_pln');
+  if (mp) mp.value = fmt(r.pln, 6);
+  const mk = document.getElementById('m_kzt');
+  if (mk) mk.value = fmt(r.kzt, 6);
+  const mn = document.getElementById('m_nok');
+  if (mn) mn.value = fmt(r.nok, 6);
 }
-[['m_byn', 'byn', 1], ['m_usd', 'usd', 0], ['m_eur', 'eur', 0], ['m_cny', 'cny', 0]].forEach((cfg) => {
+[['m_byn', 'byn', 1], ['m_usd', 'usd', 0], ['m_eur', 'eur', 0], ['m_cny', 'cny', 0], ['m_pln', 'pln', 0], ['m_kzt', 'kzt', 0], ['m_nok', 'nok', 0]].forEach((cfg) => {
   document.getElementById(cfg[0]).addEventListener('input', (e) => {
     const v = num(e.target.value);
     if (!(v > 0)) return;
@@ -1375,12 +1393,12 @@ function fetchErApi() {
       return res.json();
     })
     .then((data) => {
-      if (!(data && data.rates && data.rates.BYN && data.rates.USD && data.rates.EUR && data.rates.CNY)) throw new Error('Нет курсов');
+      if (!(data && data.rates && data.rates.BYN && data.rates.USD && data.rates.EUR && data.rates.CNY && data.rates.PLN && data.rates.KZT && data.rates.NOK)) throw new Error('Нет курсов');
       const raw = data.time_last_update_utc || '';
       const stamp = raw ? Date.parse(raw) : 0;
       const rateAt = isFinite(stamp) ? stamp : 0;
       const dateStr = rateAt ? new Date(rateAt).toLocaleDateString('ru-RU') : '';
-      return { byn: data.rates.BYN, usd: 1 / data.rates.USD, eur: 1 / data.rates.EUR, cny: 1 / data.rates.CNY, dateStr: dateStr, rateAt: rateAt };
+      return { byn: data.rates.BYN, usd: 1 / data.rates.USD, eur: 1 / data.rates.EUR, cny: 1 / data.rates.CNY, pln: 1 / data.rates.PLN, kzt: 1 / data.rates.KZT, nok: 1 / data.rates.NOK, dateStr: dateStr, rateAt: rateAt };
     });
 }
 function fetchNBRB() {
@@ -1390,14 +1408,17 @@ function fetchNBRB() {
       return res.json();
     })
     .then((arr) => {
-      let rub = null, usd = null, eur = null, cny = null;
+      let rub = null, usd = null, eur = null, cny = null, pln = null, kzt = null, nok = null;
       for (const x of arr) {
         if (x.Cur_Abbreviation === 'RUB') rub = x;
         else if (x.Cur_Abbreviation === 'USD') usd = x;
         else if (x.Cur_Abbreviation === 'EUR') eur = x;
         else if (x.Cur_Abbreviation === 'CNY') cny = x;
+        else if (x.Cur_Abbreviation === 'PLN') pln = x;
+        else if (x.Cur_Abbreviation === 'KZT') kzt = x;
+        else if (x.Cur_Abbreviation === 'NOK') nok = x;
       }
-      if (!rub || !usd || !eur || !cny) throw new Error('Нет курсов');
+      if (!rub || !usd || !eur || !cny || !pln || !kzt || !nok) throw new Error('Нет курсов');
       const byn = rub.Cur_OfficialRate / rub.Cur_Scale;
       const dt = rub.Date ? new Date(rub.Date) : null;
       const rateAt = dt && !isNaN(dt.getTime()) ? dt.getTime() : 0;
@@ -1407,6 +1428,9 @@ function fetchNBRB() {
         usd: (usd.Cur_OfficialRate / usd.Cur_Scale) / byn,
         eur: (eur.Cur_OfficialRate / eur.Cur_Scale) / byn,
         cny: (cny.Cur_OfficialRate / cny.Cur_Scale) / byn,
+        pln: (pln.Cur_OfficialRate / pln.Cur_Scale) / byn,
+        kzt: (kzt.Cur_OfficialRate / kzt.Cur_Scale) / byn,
+        nok: (nok.Cur_OfficialRate / nok.Cur_Scale) / byn,
         dateStr: dateStr,
         rateAt: rateAt
       };
@@ -1420,7 +1444,7 @@ function fetchCBR() {
     })
     .then((data) => {
       const V = (data && data.Valute) || {};
-      if (!V.USD || !V.BYN || !V.EUR || !V.CNY) throw new Error('Нет курсов');
+      if (!V.USD || !V.BYN || !V.EUR || !V.CNY || !V.PLN || !V.KZT || !V.NOK) throw new Error('Нет курсов');
       const dt = data.Date ? new Date(data.Date) : null;
       const rateAt = dt && !isNaN(dt.getTime()) ? dt.getTime() : 0;
       const dateStr = rateAt ? dt.toLocaleDateString('ru-RU') : '';
@@ -1429,6 +1453,9 @@ function fetchCBR() {
         usd: V.USD.Value / V.USD.Nominal,
         eur: V.EUR.Value / V.EUR.Nominal,
         cny: V.CNY.Value / V.CNY.Nominal,
+        pln: V.PLN.Value / V.PLN.Nominal,
+        kzt: V.KZT.Value / V.KZT.Nominal,
+        nok: V.NOK.Value / V.NOK.Nominal,
         dateStr: dateStr,
         rateAt: rateAt
       };
@@ -1465,7 +1492,10 @@ function validRates(r) {
     isFinite(r.byn) && r.byn > 0 && r.byn < 1 &&
     isFinite(r.usd) && r.usd > 0 &&
     isFinite(r.eur) && r.eur > 0 &&
-    isFinite(r.cny) && r.cny > 0;
+    isFinite(r.cny) && r.cny > 0 &&
+    isFinite(r.pln) && r.pln > 0 &&
+    isFinite(r.kzt) && r.kzt > 0 &&
+    isFinite(r.nok) && r.nok > 0;
 }
 
 function updateRatesFromNet() {
@@ -1492,7 +1522,7 @@ function updateRatesFromNet() {
         statusEl.textContent = 'Курсы ' + SRC_NAMES[src] + ' не применены: за это время курс изменён вручную.';
         return false;
       }
-      saveRatesFor(src, { byn: r.byn, usd: r.usd, eur: r.eur, cny: r.cny });
+      saveRatesFor(src, { byn: r.byn, usd: r.usd, eur: r.eur, cny: r.cny, pln: r.pln, kzt: r.kzt, nok: r.nok });
       store.set(srcKey(src) + 'date', r.dateStr || '');
       store.set(srcKey(src) + 'rate_at', String(r.rateAt || 0));
       store.set(srcKey(src) + 'fetched', String(Date.now()));
@@ -1661,7 +1691,10 @@ function migrate() {
     byn: (b > 0 && b < 1) ? b : DEF_RATES.byn,
     usd: u > 0 ? u : DEF_RATES.usd,
     eur: DEF_RATES.eur,
-    cny: DEF_RATES.cny
+    cny: DEF_RATES.cny,
+    pln: DEF_RATES.pln,
+    kzt: DEF_RATES.kzt,
+    nok: DEF_RATES.nok
   };
   store.set(srcKey(rateSrc) + 'rates', JSON.stringify(r));
   const d = store.get(srcKey(rateSrc) + 'date') || store.get('rate_date') || '';

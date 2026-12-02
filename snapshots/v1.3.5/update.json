@@ -1,0 +1,12 @@
+{
+    "version":  "1.3.5",
+    "versionCode":  20,
+    "versionName":  "1.3.5",
+    "apkUrl":  "https://github.com/eu8cc-create/konvertor/releases/latest/download/konvertor-rub-byn.apk",
+    "sha256":  "a90786f734b57a84bfd27ac20088b46c6081db502bdd09dc719a45eb5c87d799",
+    "size":  357709,
+    "minSdk":  24,
+    "publishedAt":  "2026-12-02T00:53:00.5355989Z",
+    "notes":  "Добавлены валюты PLN (польский злотый), KZT (казахстанский тенге) и NOK (норвежская крона). Для них добавлены флаги, быстрые суммы, ручные курсы и загрузка из всех трёх источников: рынок, НБРБ и ЦБ РФ. Максимум валют на главном экране увеличен с 5 до 8 — теперь можно показать все доступные валюты. Обновлены стартовые курсы на 02.12.2026. Добавлены проверки новых валют в тестах. Версия: `versionCode 20`, `versionName 1.3.5`.",
+    "releaseUrl":  "https://github.com/eu8cc-create/konvertor/releases/latest"
+}
