@@ -38,9 +38,9 @@ import java.util.concurrent.Executors;
  */
 public class UpdateManager {
     private static final String FEED_URL =
-            "https://raw.githubusercontent.com/eu8cc/konvertor/main/update.json";
+            "https://raw.githubusercontent.com/eu8cc-create/konvertor/main/update.json";
     private static final String FALLBACK_FEED_URL =
-            "https://github.com/eu8cc/konvertor/releases/latest/download/update.json";
+            "https://github.com/eu8cc-create/konvertor/releases/latest/download/update.json";
     private static final int TIMEOUT_MS = 15000;
     private static final int BUFFER_SIZE = 8192;
 

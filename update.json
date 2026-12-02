@@ -1,12 +1,12 @@
 {
-    "version":  "1.3.3",
-    "versionCode":  18,
-    "versionName":  "1.3.3",
-    "apkUrl":  "https://github.com/eu8cc/konvertor/releases/latest/download/konvertor-rub-byn.apk",
-    "sha256":  "ee15b7a5ac6f07c9dd2d156d9e84967ac1d5cd6e5d35cbc0ff6ebf86b01891e7",
+    "version":  "1.3.4",
+    "versionCode":  19,
+    "versionName":  "1.3.4",
+    "apkUrl":  "https://github.com/eu8cc-create/konvertor/releases/latest/download/konvertor-rub-byn.apk",
+    "sha256":  "925c53d0ba8f469cc4524a1519ad6949be830843b96efcb4e6f4a034adcecf4a",
     "size":  357709,
     "minSdk":  24,
-    "publishedAt":  "2026-12-01T23:18:55.4881310Z",
-    "notes":  "Ошибка автоматической проверки обновлений больше не показывается всплывающим сообщением при запуске. Недоступный фид или отсутствие сети обрабатываются молча, приложение продолжает работать. Ошибки скачивания и установки по кнопке «Обновить» по-прежнему показываются. Добавлен тест, что `check_error` не выводит toast. Версия: `versionCode 18`, `versionName 1.3.3`.",
-    "releaseUrl":  "https://github.com/eu8cc/konvertor/releases/latest"
+    "publishedAt":  "2026-12-02T00:40:28.7906398Z",
+    "notes":  "Проект перенесён в публичный репозиторий `eu8cc-create/konvertor`, который доступен анонимно. Фид обновлений и ссылки на APK переключены на новый репозиторий. Проверка обновлений теперь может скачивать `update.json` и APK без авторизации. Версия: `versionCode 19`, `versionName 1.3.4`.",
+    "releaseUrl":  "https://github.com/eu8cc-create/konvertor/releases/latest"
 }

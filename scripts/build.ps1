@@ -340,13 +340,13 @@ $feed = [ordered]@{
     version = $versionName
     versionCode = $versionCode
     versionName = $versionName
-    apkUrl = 'https://github.com/eu8cc/konvertor/releases/latest/download/konvertor-rub-byn.apk'
+    apkUrl = 'https://github.com/eu8cc-create/konvertor/releases/latest/download/konvertor-rub-byn.apk'
     sha256 = $apkHash
     size = (Get-Item -LiteralPath $ApkOut).Length
     minSdk = $minSdk
     publishedAt = (Get-Date).ToUniversalTime().ToString('o')
     notes = $notes
-    releaseUrl = 'https://github.com/eu8cc/konvertor/releases/latest'
+    releaseUrl = 'https://github.com/eu8cc-create/konvertor/releases/latest'
 }
 $feedJson = ($feed | ConvertTo-Json) + "`r`n"
 $utf8NoBom = New-Object System.Text.UTF8Encoding($false)

@@ -4,7 +4,9 @@
 нативного Android-приложения (WebView). Поддерживает рынок, НБРБ и ЦБ РФ,
 ручные курсы, тёмную тему, настройки и полный офлайн-режим.
 
-Текущая версия — **1.3.3** (см. `VERSION`).
+Текущая версия — **1.3.4** (см. `VERSION`).
+
+Репозиторий: https://github.com/eu8cc-create/konvertor
 
 ## Структура проекта
 
@@ -76,8 +78,8 @@ $env:KEYSTORE_PASS = "<пароль из менеджера паролей>"
 Версия хранится в `VERSION` и синхронизируется скриптом:
 
 ```powershell
-.\scripts\version.ps1 -Bump patch      # 1.3.3 -> 1.3.4
-.\scripts\version.ps1 -Bump minor      # 1.3.3 -> 1.4.0
+.\scripts\version.ps1 -Bump patch      # 1.3.4 -> 1.3.5
+.\scripts\version.ps1 -Bump minor      # 1.3.4 -> 1.4.0
 .\scripts\version.ps1 -Version 2.0.0   # задать явно
 ```
 
@@ -91,7 +93,7 @@ $env:KEYSTORE_PASS = "<пароль из менеджера паролей>"
 Приложение проверяет публичный фид:
 
 ```text
-https://raw.githubusercontent.com/eu8cc/konvertor/main/update.json
+https://raw.githubusercontent.com/eu8cc-create/konvertor/main/update.json
 ```
 
 `update.json` генерируется при полной сборке и содержит версию, `versionCode`,

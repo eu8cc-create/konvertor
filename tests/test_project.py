@@ -51,6 +51,7 @@ def test_update_feed():
     assert feed['version'] == version
     assert feed['versionCode'] == code
     assert feed['apkUrl'].startswith('https://')
+    assert 'eu8cc-create/konvertor' in feed['apkUrl']
     assert re.fullmatch(r'[0-9a-f]{64}', feed['sha256'])
     assert feed['size'] > 0
     assert feed['minSdk'] == 24

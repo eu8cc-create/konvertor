@@ -2,7 +2,7 @@
 
 Дата отчёта: 02.12.2026
 
-Репозиторий: https://github.com/eu8cc/konvertor
+Репозиторий: https://github.com/eu8cc-create/konvertor
 
 ---
 
@@ -413,11 +413,11 @@ TESTS OK
 Проект добавлен в аккаунт:
 
 - Аккаунт: **eu8cc**
-- Репозиторий: **https://github.com/eu8cc/konvertor**
+- Репозиторий: **https://github.com/eu8cc-create/konvertor**
 - Видимость: **private**
 - Ветка: **main**
 - Remote: `origin`
-- URL: `https://github.com/eu8cc/konvertor.git`
+- URL: `https://github.com/eu8cc-create/konvertor.git`
 
 На GitHub загружено:
 
@@ -458,7 +458,7 @@ build/   # временные файлы и бэкапы
 Клонировать проект:
 
 ```powershell
-git clone https://github.com/eu8cc/konvertor.git
+git clone https://github.com/eu8cc-create/konvertor.git
 cd konvertor
 ```
 
@@ -513,4 +513,4 @@ git push
 - сборка проверяет структуру, версии, код и ассеты;
 - APK/AAB собраны и подписаны;
 - старый мусор удалён;
-- проект лежит в приватном GitHub-репозитории `eu8cc/konvertor`.
+- проект лежит в публичном GitHub-репозитории `eu8cc-create/konvertor`.
