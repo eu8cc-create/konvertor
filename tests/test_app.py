@@ -76,7 +76,7 @@ def main():
             erapi_meta = page.evaluate("""async () => {
                 const realFetch = window.fetch;
                 window.fetch = () => Promise.resolve({ ok: true, status: 200, json: async () => ({
-                    rates: { BYN: 0.0364, USD: 0.0121, EUR: 0.0109, CNY: 0.0805, PLN: 0.0493, KZT: 5.4876, NOK: 0.1184 },
+                    rates: { BYN: 0.0364, USD: 0.0121, EUR: 0.0109, CNY: 0.0805, PLN: 0.0493, KZT: 5.4876, NOK: 0.1184, TRY: 0.614 },
                     time_last_update_utc: 'Thu, 13 Nov 2026 00:02:31 +0000'
                 }) });
                 const r = await fetchErApi();
@@ -98,7 +98,7 @@ def main():
                 const gate = new Promise(res => { release = res; });
                 const realFetch = window.fetch;
                 let calls = 0;
-                window.fetch = () => { calls++; return gate.then(() => ({ ok: true, status: 200, json: async () => ({ rates: { BYN: 0.05, USD: 0.01, EUR: 0.011, CNY: 0.008, PLN: 0.05, KZT: 5.5, NOK: 0.12 } }) })); };
+                window.fetch = () => { calls++; return gate.then(() => ({ ok: true, status: 200, json: async () => ({ rates: { BYN: 0.05, USD: 0.01, EUR: 0.011, CNY: 0.008, PLN: 0.05, KZT: 5.5, NOK: 0.12, TRY: 0.61 } }) })); };
                 rateSrc = 'erapi'; store.set('rate_src', 'erapi'); setSrcUI();
                 const p = updateRatesFromNet();
                 const pending = { calls, loading: ratesLoading, disabled: document.getElementById('updateRateBtn').disabled };
@@ -128,7 +128,7 @@ def main():
             assert manual['pressed'] == 'true'
 
             fresh = page.evaluate("""() => {
-                store.set('src_erapi_rates', JSON.stringify({ byn: 0.0364, usd: 82.7, eur: 91.9, cny: 12.4, pln: 20.3, kzt: 0.182, nok: 8.44 }));
+                store.set('src_erapi_rates', JSON.stringify({ byn: 0.0364, usd: 82.7, eur: 91.9, cny: 12.4, pln: 20.3, kzt: 0.182, nok: 8.44, try: 1.63 }));
                 store.set('src_erapi_fetched', String(Date.now()));
                 store.set('src_erapi_rate_at', String(Date.now() - 2 * 24 * 3600 * 1000));
                 store.set('src_erapi_manual', '');
@@ -148,7 +148,8 @@ def main():
                     { Cur_Abbreviation: 'CNY', Cur_Scale: 10, Cur_OfficialRate: 4.5, Date: '2026-11-13T00:00:00' },
                     { Cur_Abbreviation: 'PLN', Cur_Scale: 1, Cur_OfficialRate: 0.74, Date: '2026-11-13T00:00:00' },
                     { Cur_Abbreviation: 'KZT', Cur_Scale: 100, Cur_OfficialRate: 0.66, Date: '2026-11-13T00:00:00' },
-                    { Cur_Abbreviation: 'NOK', Cur_Scale: 1, Cur_OfficialRate: 0.307, Date: '2026-11-13T00:00:00' }
+                    { Cur_Abbreviation: 'NOK', Cur_Scale: 1, Cur_OfficialRate: 0.307, Date: '2026-11-13T00:00:00' },
+                    { Cur_Abbreviation: 'TRY', Cur_Scale: 1, Cur_OfficialRate: 0.0592, Date: '2026-11-13T00:00:00' }
                 ]) }); };
                 applySourceRates();
                 for (let i = 0; i < 100 && ratesLoading; i++) await new Promise(r => setTimeout(r, 20));
@@ -164,7 +165,7 @@ def main():
                 store.set('src_erapi_fetched', String(Date.now() - 2 * 60 * 60 * 1000));
                 store.set('src_erapi_manual', '');
                 const realFetch = window.fetch; let calls = 0;
-                window.fetch = () => { calls++; return Promise.resolve({ ok: true, status: 200, json: async () => ({ rates: { BYN: 0.05, USD: 0.01, EUR: 0.011, CNY: 0.008, PLN: 0.05, KZT: 5.5, NOK: 0.12 } }) }); };
+                window.fetch = () => { calls++; return Promise.resolve({ ok: true, status: 200, json: async () => ({ rates: { BYN: 0.05, USD: 0.01, EUR: 0.011, CNY: 0.008, PLN: 0.05, KZT: 5.5, NOK: 0.12, TRY: 0.61 } }) }); };
                 window.dispatchEvent(new Event('online'));
                 for (let i = 0; i < 100 && ratesLoading; i++) await new Promise(r => setTimeout(r, 20));
                 window.fetch = realFetch;
@@ -177,7 +178,7 @@ def main():
                 store.set('src_erapi_fetched', String(Date.now() - 2 * 60 * 60 * 1000));
                 store.set('src_erapi_manual', '');
                 const realFetch = window.fetch; let calls = 0;
-                window.fetch = () => { calls++; return Promise.resolve({ ok: true, status: 200, json: async () => ({ rates: { BYN: 0.05, USD: 0.01, EUR: 0.011, CNY: 0.008, PLN: 0.05, KZT: 5.5, NOK: 0.12 } }) }); };
+                window.fetch = () => { calls++; return Promise.resolve({ ok: true, status: 200, json: async () => ({ rates: { BYN: 0.05, USD: 0.01, EUR: 0.011, CNY: 0.008, PLN: 0.05, KZT: 5.5, NOK: 0.12, TRY: 0.61 } }) }); };
                 document.dispatchEvent(new Event('visibilitychange'));
                 for (let i = 0; i < 100 && ratesLoading; i++) await new Promise(r => setTimeout(r, 20));
                 window.fetch = realFetch;
@@ -258,7 +259,7 @@ def main():
 
             new_currencies = page.evaluate("""() => {
                 const prev = visible.slice();
-                visible = ['rub', 'byn', 'usd', 'eur', 'cny', 'pln', 'kzt', 'nok'];
+                visible = ['rub', 'byn', 'usd', 'eur', 'cny', 'pln', 'kzt', 'nok', 'try'];
                 saveVisible(); renderCurList(); renderMain();
                 const codes = Array.from(document.querySelectorAll('#fields .f-code')).map((el) => el.textContent);
                 const flags = document.querySelectorAll('#fields .flag svg.flag-img').length;
@@ -268,12 +269,13 @@ def main():
                 const pln = document.getElementById('amt_pln').value;
                 const kzt = document.getElementById('amt_kzt').value;
                 const nok = document.getElementById('amt_nok').value;
+                const tr = document.getElementById('amt_try').value;
                 visible = prev; saveVisible(); renderCurList(); renderMain();
-                return { codes, flags, pln, kzt, nok };
+                return { codes, flags, pln, kzt, nok, tr };
             }""")
-            assert new_currencies['codes'] == ['RUB', 'BYN', 'USD', 'EUR', 'CNY', 'PLN', 'KZT', 'NOK']
-            assert new_currencies['flags'] == 8
-            assert new_currencies['pln'] != '' and new_currencies['kzt'] != '' and new_currencies['nok'] != ''
+            assert new_currencies['codes'] == ['RUB', 'BYN', 'USD', 'EUR', 'CNY', 'PLN', 'KZT', 'NOK', 'TRY']
+            assert new_currencies['flags'] == 9
+            assert new_currencies['pln'] != '' and new_currencies['kzt'] != '' and new_currencies['nok'] != '' and new_currencies['tr'] != ''
 
             settings = page.evaluate("""() => {
                 document.getElementById('navBtn').click();

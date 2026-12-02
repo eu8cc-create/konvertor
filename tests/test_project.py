@@ -100,11 +100,11 @@ def test_hide_on_edit_setting():
 
 def test_new_currencies():
     text = read(SRC / 'index.html')
-    for code in ('pln', 'kzt', 'nok'):
+    for code in ('pln', 'kzt', 'nok', 'try'):
         assert re.search(r'\b' + code + r':\s*\{', text), code
         assert "'" + code + "'" in text
     manifest = json.loads(read(SRC / 'manifest.json'))
-    for code in ('PLN', 'KZT', 'NOK'):
+    for code in ('PLN', 'KZT', 'NOK', 'TRY'):
         assert code in manifest['name']
 
 

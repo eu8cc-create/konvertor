@@ -1,6 +1,6 @@
 // Service worker: свежий HTML из сети, кеш — только для офлайна.
 // При релизе поднимай версию CACHE, чтобы удалить старый кеш.
-const CACHE = 'conv-v10';
+const CACHE = 'conv-v11';
 const INDEX = 'index.html';
 const FILES = [INDEX, 'ico.png', 'ico-192.png', 'ico-maskable-512.png', 'manifest.json'];
 
