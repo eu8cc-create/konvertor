@@ -114,7 +114,7 @@ update.json
 
 ```text
 sideload APK — с self-update и update.json
-Play AAB     — без REQUEST_INSTALL_PACKAGES, с Play In-App Updates
+Play AAB     — без REQUEST_INSTALL_PACKAGES, обновления через Google Play
 ```
 
 ### 2.4. Store listing
@@ -170,7 +170,8 @@ Play AAB     — без REQUEST_INSTALL_PACKAGES, с Play In-App Updates
    - без `REQUEST_INSTALL_PACKAGES`;
    - без `UpdateManager`;
    - без скачивания APK;
-   - с Play In-App Updates;
+   - обновления идут через Google Play (Play In-App Updates API можно
+     добавить отдельно);
    - с тем же `applicationId` (`ru.konvertor.rubyn`), иначе это будет
      другое приложение.
 3. Собрать AAB для Play.
@@ -189,7 +190,8 @@ Play AAB     — без REQUEST_INSTALL_PACKAGES, с Play In-App Updates
 - нет `REQUEST_INSTALL_PACKAGES`;
 - нет `UpdateManager` и `InstallResultReceiver`;
 - нет баннера обновления и скачивания APK;
-- остаётся только Play In-App Updates;
+- самообновление отключено, обновления идут через Google Play;
+- Play In-App Updates API можно добавить отдельно;
 - AAB будет готов для загрузки в Play Console.
 
 Артефакты Play-сборки:

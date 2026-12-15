@@ -120,8 +120,8 @@ https://raw.githubusercontent.com/eu8cc-create/konvertor/main/update.json
 - PWA: кнопка обновления обновляет service worker и перезагружает страницу.
 
 Для работы обновлений репозиторий и релизы должны быть публичными. В Play-сборке
-`-PlayStore` проверка обновлений и установка APK отключены: для Google Play
-используйте Play In-App Updates.
+`-PlayStore` проверка обновлений и установка APK отключены: обновления идут
+через Google Play; Play In-App Updates API можно добавить отдельно.
 
 ## Снапшоты и восстановление
 
