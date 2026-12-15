@@ -1,5 +1,22 @@
 # История изменений
 
+## 1.3.8 — 15.12.2026
+
+- Добавлен отдельный режим сборки для Google Play: `scripts\build.ps1 -PlayStore`.
+- Play-сборка не содержит `REQUEST_INSTALL_PACKAGES`, `UpdateManager`,
+  `InstallResultReceiver`, баннера обновления и кода самообновления.
+- `MainActivity` подключает мост обновлений через рефлексию: в sideload-сборке
+  он есть, в Play-сборке класс отсутствует и мост не создаётся.
+- Для Play-сборки создаются отдельные артефакты:
+  `konvertor-rub-byn-play.apk`, `konvertor-rub-byn-play.aab` и
+  `SHA256SUMS-play.txt`. Sideload-артефакты и `update.json` не перезаписываются.
+- Сборка проверяет, что в Play-варианте нет `REQUEST_INSTALL_PACKAGES`,
+  а в sideload-варианте это разрешение присутствует.
+- Актуализирована документация: README, `docs/PLAY.md`,
+  `docs/GOOGLE-PLAY-INSTALL.md`, `docs/Другому_агенту.md`;
+  `docs/PROJECT-REPORT.md` помечен как исторический отчёт.
+- Версия: `versionCode 23`, `versionName 1.3.8`.
+
 ## 1.3.7 — 02.12.2026
 
 - Добавлена валюта TRY (турецкая лира): флаг, быстрые суммы, ручной курс,

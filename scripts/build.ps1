@@ -3,18 +3,20 @@ param(
     [string]$BuildToolsVersion = '36.0.0',
     [string]$Platform = 'android-36',
     [switch]$RunTests,
-    [switch]$CheckOnly
+    [switch]$CheckOnly,
+    [switch]$PlayStore
 )
 
 $ErrorActionPreference = 'Stop'
 $Root = Split-Path $PSScriptRoot -Parent
 $Src = Join-Path $Root 'src'
-$AppRoot = Join-Path $BuildRoot 'app'
+$BaseAppRoot = Join-Path $BuildRoot 'app'
+$AppRoot = if ($PlayStore) { Join-Path $BuildRoot 'app-play' } else { $BaseAppRoot }
 $JdkRoot = Join-Path $BuildRoot 'jdk\jdk-17.0.20.1+1'
 $SdkRoot = Join-Path $BuildRoot 'sdk'
 $BuildTools = Join-Path $SdkRoot "build-tools\$BuildToolsVersion"
 $AndroidJar = Join-Path $SdkRoot "platforms\$Platform\android.jar"
-$Keystore = Join-Path $AppRoot 'release.keystore'
+$Keystore = Join-Path $BaseAppRoot 'release.keystore'
 $AndroidSource = Join-Path $Root 'android'
 $Bundletool = Join-Path $BuildRoot 'bundletool.jar'
 $MakeModule = Join-Path $Root 'tools\make_aab_module.py'
@@ -28,8 +30,10 @@ $SnapshotScript = Join-Path $PSScriptRoot 'snapshot.ps1'
 $VersionPath = Join-Path $Root 'VERSION'
 $UpdateJsonPath = Join-Path $Root 'update.json'
 $Dist = Join-Path $Root 'dist'
-$ApkOut = Join-Path $Dist 'konvertor-rub-byn.apk'
-$AabOut = Join-Path $Dist 'konvertor-rub-byn.aab'
+$ArtifactBase = if ($PlayStore) { 'konvertor-rub-byn-play' } else { 'konvertor-rub-byn' }
+$ChecksumName = if ($PlayStore) { 'SHA256SUMS-play.txt' } else { 'SHA256SUMS.txt' }
+$ApkOut = Join-Path $Dist ($ArtifactBase + '.apk')
+$AabOut = Join-Path $Dist ($ArtifactBase + '.aab')
 
 function Fail([string]$Message) {
     throw "BUILD FAILED: $Message"
@@ -44,6 +48,7 @@ function Get-Sha256File([string]$Path) {
 }
 
 Write-Host '== Converter build =='
+if ($PlayStore) { Write-Host 'Mode: Google Play (no self-update, no REQUEST_INSTALL_PACKAGES)' }
 
 foreach ($path in @($IndexPath, $IcoPath, $ManifestJsonPath, $SwPath, $ChangelogPath, $VersionPath, $UpdateJsonPath, $AndroidSource, $MakeModule)) {
     if (-not (Test-Path -LiteralPath $path)) { Fail "Missing: $path" }
@@ -151,15 +156,38 @@ if ($CheckOnly) {
 }
 
 Write-Host 'Syncing Android sources...'
-Copy-Item -Force -LiteralPath (Join-Path $AndroidSource 'AndroidManifest.xml') -Destination (Join-Path $AppRoot 'AndroidManifest.xml')
+New-Item -ItemType Directory -Force -Path $AppRoot | Out-Null
+$manifestSourcePath = Join-Path $AndroidSource 'AndroidManifest.xml'
+$manifestSourceText = Get-Content -Raw -Encoding UTF8 -LiteralPath $manifestSourcePath
+if ($PlayStore) {
+    $manifestSourceText = [regex]::Replace($manifestSourceText, '\s*<uses-permission android:name="android.permission.REQUEST_INSTALL_PACKAGES"\s*/>', '')
+    $manifestSourceText = [regex]::Replace($manifestSourceText, '\s*<receiver\s+android:name="\.InstallResultReceiver"[\s\S]*?/>', '')
+    [System.IO.File]::WriteAllText((Join-Path $AppRoot 'AndroidManifest.xml'), $manifestSourceText, (New-Object System.Text.UTF8Encoding($false)))
+} else {
+    Copy-Item -Force -LiteralPath $manifestSourcePath -Destination (Join-Path $AppRoot 'AndroidManifest.xml')
+}
 Remove-Item -Recurse -Force -ErrorAction SilentlyContinue (Join-Path $AppRoot 'java'), (Join-Path $AppRoot 'res')
 Copy-Item -Recurse -Force -LiteralPath (Join-Path $AndroidSource 'java') -Destination (Join-Path $AppRoot 'java')
 Copy-Item -Recurse -Force -LiteralPath (Join-Path $AndroidSource 'res') -Destination (Join-Path $AppRoot 'res')
+if ($PlayStore) {
+    Remove-Item -Force -LiteralPath (Join-Path $AppRoot 'java\ru\konvertor\rubyn\UpdateManager.java'), (Join-Path $AppRoot 'java\ru\konvertor\rubyn\InstallResultReceiver.java')
+}
 
 $assets = Join-Path $AppRoot 'assets'
 New-Item -ItemType Directory -Force -Path $assets | Out-Null
-Copy-Item -Force -LiteralPath $IndexPath -Destination (Join-Path $assets 'converter.html')
-Copy-Item -Force -LiteralPath $swPath -Destination (Join-Path $assets 'sw.js')
+$expectedIndexPath = $IndexPath
+if ($PlayStore) {
+    $playIndex = Get-Content -Raw -Encoding UTF8 -LiteralPath $IndexPath
+    $playIndex = [regex]::Replace($playIndex, '(?s)\s*<!-- PLAY-EXCLUDE:START -->.*?<!-- PLAY-EXCLUDE:END -->', '')
+    $playIndex = [regex]::Replace($playIndex, '(?s)\s*/\* PLAY-EXCLUDE:START \*/.*?/\* PLAY-EXCLUDE:END \*/', '')
+    foreach ($forbidden in @('updateBox', 'checkForUpdates', 'downloadAndInstall', 'window.Update', 'update.json')) {
+        if ($playIndex -match [regex]::Escape($forbidden)) { Fail "Play build still contains update code: $forbidden" }
+    }
+    $expectedIndexPath = Join-Path $AppRoot 'converter.play.html'
+    [System.IO.File]::WriteAllText($expectedIndexPath, $playIndex, (New-Object System.Text.UTF8Encoding($false)))
+}
+Copy-Item -Force -LiteralPath $expectedIndexPath -Destination (Join-Path $assets 'converter.html')
+Copy-Item -Force -LiteralPath $SwPath -Destination (Join-Path $assets 'sw.js')
 Copy-Item -Force -LiteralPath $ManifestJsonPath -Destination (Join-Path $assets 'manifest.json')
 Copy-Item -Force -LiteralPath $IcoPath -Destination (Join-Path $assets 'ico.png')
 Copy-Item -Force -LiteralPath $IcoPath -Destination (Join-Path $assets 'icon.png')
@@ -223,7 +251,7 @@ Check-Exit 'apksigner sign'
 Check-Exit 'apksigner verify'
 
 foreach ($name in @('converter.html', 'sw.js', 'manifest.json', 'ico.png', 'ico-192.png', 'ico-maskable-512.png')) {
-    $source = if ($name -eq 'converter.html') { $IndexPath } else { Join-Path $Src $name }
+    $source = if ($name -eq 'converter.html') { $expectedIndexPath } else { Join-Path $Src $name }
     $a = Get-Sha256File $source
     $b = Get-Sha256File (Join-Path $assets $name)
     if ($a -ne $b) { Fail "Asset mismatch: $name" }
@@ -242,7 +270,7 @@ try {
             finally { $sha.Dispose() }
         } finally { $stream.Close() }
         $localName = $name.Substring('assets/'.Length)
-        $localPath = if ($localName -eq 'converter.html') { $IndexPath } else { Join-Path $Src $localName }
+        $localPath = if ($localName -eq 'converter.html') { $expectedIndexPath } else { Join-Path $Src $localName }
         if ($hash -ne (Get-Sha256File $localPath)) { Fail "APK asset mismatch: $name" }
     }
 } finally {
@@ -256,6 +284,11 @@ if ($badging -notmatch "versionName='$versionName'") { Fail 'APK versionName mis
 if ($badging -notmatch "targetSdkVersion:'$targetSdk'") { Fail 'APK targetSdk mismatch' }
 if ($badging -notmatch "sdkVersion:'$minSdk'") { Fail 'APK minSdk mismatch' }
 if ($badging -notmatch 'application-label:') { Fail 'APK label missing' }
+if ($PlayStore) {
+    if ($badging -match 'REQUEST_INSTALL_PACKAGES') { Fail 'Play build contains REQUEST_INSTALL_PACKAGES' }
+} elseif ($badging -notmatch 'REQUEST_INSTALL_PACKAGES') {
+    Fail 'Sideload build missing REQUEST_INSTALL_PACKAGES'
+}
 
 Write-Host 'Building AAB...'
 & $aapt2 compile --dir (Join-Path $AppRoot 'res') -o $protoRes
@@ -286,7 +319,7 @@ try {
             finally { $sha.Dispose() }
         } finally { $stream.Close() }
         $localName = $name.Substring('base/assets/'.Length)
-        $localPath = if ($localName -eq 'converter.html') { $IndexPath } else { Join-Path $Src $localName }
+        $localPath = if ($localName -eq 'converter.html') { $expectedIndexPath } else { Join-Path $Src $localName }
         if ($hash -ne (Get-Sha256File $localPath)) { Fail "AAB asset mismatch: $name" }
     }
 } finally {
@@ -295,63 +328,65 @@ try {
 Copy-Item -Force -LiteralPath $unsignedAab -Destination $signedAab
 
 New-Item -ItemType Directory -Force -Path $Dist | Out-Null
-$distApk = Join-Path $Dist ("konvertor-rub-byn-$versionName.apk")
-$distAab = Join-Path $Dist ("konvertor-rub-byn-$versionName.aab")
+$distApk = Join-Path $Dist ("$ArtifactBase-$versionName.apk")
+$distAab = Join-Path $Dist ("$ArtifactBase-$versionName.aab")
 Copy-Item -Force -LiteralPath $signed -Destination $distApk
 Copy-Item -Force -LiteralPath $signed -Destination $ApkOut
 Copy-Item -Force -LiteralPath $signedAab -Destination $distAab
 Copy-Item -Force -LiteralPath $signedAab -Destination $AabOut
 $apkHash = Get-Sha256File $ApkOut
 $aabHash = Get-Sha256File $AabOut
-Set-Content -Encoding ASCII -LiteralPath (Join-Path $Dist 'SHA256SUMS.txt') -Value @(
-    "$apkHash  konvertor-rub-byn.apk"
-    "$aabHash  konvertor-rub-byn.aab"
+Set-Content -Encoding ASCII -LiteralPath (Join-Path $Dist $ChecksumName) -Value @(
+    "$apkHash  $($ArtifactBase).apk"
+    "$aabHash  $($ArtifactBase).aab"
 )
 
-# Публичный фид обновлений для приложения и PWA.
-$notes = ''
-$section = [regex]::Match($changelog, ('(?ms)^## ' + [regex]::Escape($versionName) + ' .*?(?=^## )'))
-if ($section.Success) {
-    $noteLines = New-Object System.Collections.ArrayList
-    $currentNote = ''
-    foreach ($raw in ($section.Value -split "`r?`n")) {
-        $line = $raw.Trim()
-        if ($line -match '^-\s+') {
-            if ($currentNote) { [void]$noteLines.Add($currentNote) }
-            $currentNote = ($line -replace '^-\s+', '').Trim()
-        } elseif ($line -and $currentNote -and $line -notmatch '^#') {
-            $currentNote += ' ' + $line
-        } elseif (-not $line -and $currentNote) {
-            [void]$noteLines.Add($currentNote)
-            $currentNote = ''
+# Публичный фид обновлений для sideload-приложения и PWA.
+if (-not $PlayStore) {
+    $notes = ''
+    $section = [regex]::Match($changelog, ('(?ms)^## ' + [regex]::Escape($versionName) + ' .*?(?=^## )'))
+    if ($section.Success) {
+        $noteLines = New-Object System.Collections.ArrayList
+        $currentNote = ''
+        foreach ($raw in ($section.Value -split "`r?`n")) {
+            $line = $raw.Trim()
+            if ($line -match '^-\s+') {
+                if ($currentNote) { [void]$noteLines.Add($currentNote) }
+                $currentNote = ($line -replace '^-\s+', '').Trim()
+            } elseif ($line -and $currentNote -and $line -notmatch '^#') {
+                $currentNote += ' ' + $line
+            } elseif (-not $line -and $currentNote) {
+                [void]$noteLines.Add($currentNote)
+                $currentNote = ''
+            }
         }
+        if ($currentNote) { [void]$noteLines.Add($currentNote) }
+        $cleanNotes = @()
+        foreach ($item in $noteLines) {
+            $text = ($item -replace '\s+', ' ').Trim()
+            if ($text -and $text -notmatch '[.!?]$') { $text += '.' }
+            if ($text) { $cleanNotes += $text }
+        }
+        if ($cleanNotes.Count -gt 0) { $notes = ($cleanNotes -join ' ').Trim() }
     }
-    if ($currentNote) { [void]$noteLines.Add($currentNote) }
-    $cleanNotes = @()
-    foreach ($item in $noteLines) {
-        $text = ($item -replace '\s+', ' ').Trim()
-        if ($text -and $text -notmatch '[.!?]$') { $text += '.' }
-        if ($text) { $cleanNotes += $text }
+    if ($notes.Length -gt 500) { $notes = $notes.Substring(0, 497) + '...' }
+    $feed = [ordered]@{
+        version = $versionName
+        versionCode = $versionCode
+        versionName = $versionName
+        apkUrl = 'https://github.com/eu8cc-create/konvertor/releases/latest/download/konvertor-rub-byn.apk'
+        sha256 = $apkHash
+        size = (Get-Item -LiteralPath $ApkOut).Length
+        minSdk = $minSdk
+        publishedAt = (Get-Date).ToUniversalTime().ToString('o')
+        notes = $notes
+        releaseUrl = 'https://github.com/eu8cc-create/konvertor/releases/latest'
     }
-    if ($cleanNotes.Count -gt 0) { $notes = ($cleanNotes -join ' ').Trim() }
+    $feedJson = ($feed | ConvertTo-Json) + "`r`n"
+    $utf8NoBom = New-Object System.Text.UTF8Encoding($false)
+    [System.IO.File]::WriteAllText($UpdateJsonPath, $feedJson, $utf8NoBom)
+    Copy-Item -Force -LiteralPath $UpdateJsonPath -Destination (Join-Path $Dist 'update.json')
 }
-if ($notes.Length -gt 500) { $notes = $notes.Substring(0, 497) + '...' }
-$feed = [ordered]@{
-    version = $versionName
-    versionCode = $versionCode
-    versionName = $versionName
-    apkUrl = 'https://github.com/eu8cc-create/konvertor/releases/latest/download/konvertor-rub-byn.apk'
-    sha256 = $apkHash
-    size = (Get-Item -LiteralPath $ApkOut).Length
-    minSdk = $minSdk
-    publishedAt = (Get-Date).ToUniversalTime().ToString('o')
-    notes = $notes
-    releaseUrl = 'https://github.com/eu8cc-create/konvertor/releases/latest'
-}
-$feedJson = ($feed | ConvertTo-Json) + "`r`n"
-$utf8NoBom = New-Object System.Text.UTF8Encoding($false)
-[System.IO.File]::WriteAllText($UpdateJsonPath, $feedJson, $utf8NoBom)
-Copy-Item -Force -LiteralPath $UpdateJsonPath -Destination (Join-Path $Dist 'update.json')
 
 if ($RunTests) {
     Write-Host 'Running project tests...'

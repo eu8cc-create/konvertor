@@ -72,7 +72,8 @@ def test_android_update_bridge():
 
     activity = read(ROOT / 'android' / 'java' / 'ru' / 'konvertor' / 'rubyn' / 'MainActivity.java')
     assert '"Update"' in activity
-    assert 'updateManager.onResume' in activity
+    assert 'Class.forName("ru.konvertor.rubyn.UpdateManager")' in activity
+    assert 'callUpdateManager("onResume")' in activity
 
     receiver = read(ROOT / 'android' / 'java' / 'ru' / 'konvertor' / 'rubyn' / 'InstallResultReceiver.java')
     assert 'STATUS_PENDING_USER_ACTION' in receiver
@@ -96,6 +97,17 @@ def test_hide_on_edit_setting():
     assert 'hide_on_edit' in text
     assert 'body.editing.hide-on-edit' in text
     assert 'initHideOnEdit' in text
+
+
+def test_play_build_variant():
+    build = read(ROOT / 'scripts' / 'build.ps1')
+    assert '[switch]$PlayStore' in build
+    assert 'app-play' in build
+    assert 'PLAY-EXCLUDE:START' in build
+    assert 'REQUEST_INSTALL_PACKAGES' in build
+    source = read(SRC / 'index.html')
+    assert '<!-- PLAY-EXCLUDE:START -->' in source
+    assert '/* PLAY-EXCLUDE:START */' in source
 
 
 def test_new_currencies():

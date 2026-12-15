@@ -18,7 +18,7 @@ import android.webkit.WebViewClient;
 
 public class MainActivity extends Activity {
     private WebView webView;
-    private UpdateManager updateManager;
+    private Object updateManager;
 
     // Мост для JS: надёжное хранение настроек (localStorage для file:// в WebView
     // на части устройств не переживает перезапуск, SharedPreferences — переживает)
@@ -74,8 +74,11 @@ public class MainActivity extends Activity {
 
         webView.addJavascriptInterface(new Prefs(this), "Prefs");
         webView.addJavascriptInterface(new Ui(this), "Ui");
-        updateManager = new UpdateManager(this, webView);
-        webView.addJavascriptInterface(updateManager, "Update");
+        updateManager = createUpdateManager();
+        if (updateManager != null) {
+            webView.addJavascriptInterface(updateManager, "Update");
+        }
+
         webView.setWebViewClient(new WebViewClient() {
             @Override
             public boolean shouldOverrideUrlLoading(WebView view, String url) {
@@ -100,14 +103,37 @@ public class MainActivity extends Activity {
             webView.evaluateJavascript("window.autoRefreshRates && window.autoRefreshRates()", null);
         }
         if (updateManager != null) {
-            updateManager.onResume();
+            callUpdateManager("onResume");
         }
     }
 
     @Override
     protected void onDestroy() {
-        if (updateManager != null) updateManager.shutdown();
+        callUpdateManager("shutdown");
         super.onDestroy();
+    }
+
+    /**
+     * В sideload-сборке класс UpdateManager есть и подключает самообновление.
+     * В Play-сборке его нет: Class.forName бросает исключение, мост не создаётся.
+     */
+    private Object createUpdateManager() {
+        try {
+            Class<?> cls = Class.forName("ru.konvertor.rubyn.UpdateManager");
+            java.lang.reflect.Constructor<?> ctor =
+                    cls.getDeclaredConstructor(Activity.class, WebView.class);
+            ctor.setAccessible(true);
+            return ctor.newInstance(this, webView);
+        } catch (Throwable ignored) {
+            return null;
+        }
+    }
+
+    private void callUpdateManager(String method) {
+        if (updateManager == null) return;
+        try {
+            updateManager.getClass().getDeclaredMethod(method).invoke(updateManager);
+        } catch (Throwable ignored) { }
     }
 
     private void applyEdgeToEdge() {

@@ -1,9 +1,11 @@
 # Google Play: установка, Play Protect и прохождение проверки
 
 Дата: 02.12.2026
-Версия проекта на момент сохранения: **1.3.7**
+Актуализировано: 15.12.2026
+Версия проекта: **1.3.8**
 
-Статус: **рекомендация сохранена, изменения в сборке пока не внедрены.**
+Статус: **рекомендация реализована в 1.3.8.** Для Play используется отдельная
+сборка `scripts\build.ps1 -PlayStore`.
 
 ---
 
@@ -176,7 +178,7 @@ Play AAB     — без REQUEST_INSTALL_PACKAGES, с Play In-App Updates
 5. Пройти closed testing 12 тестеров / 14 дней.
 6. Запросить production.
 
-Предлагаемый режим сборки:
+Режим сборки:
 
 ```powershell
 .\scripts\build.ps1 -PlayStore
@@ -184,10 +186,22 @@ Play AAB     — без REQUEST_INSTALL_PACKAGES, с Play In-App Updates
 
 В нём:
 
-- не будет `REQUEST_INSTALL_PACKAGES`;
-- не будет self-update;
-- останется только Play In-App Updates;
+- нет `REQUEST_INSTALL_PACKAGES`;
+- нет `UpdateManager` и `InstallResultReceiver`;
+- нет баннера обновления и скачивания APK;
+- остаётся только Play In-App Updates;
 - AAB будет готов для загрузки в Play Console.
+
+Артефакты Play-сборки:
+
+```text
+dist\konvertor-rub-byn-play.apk
+dist\konvertor-rub-byn-play.aab
+dist\konvertor-rub-byn-play-1.3.8.aab
+dist\SHA256SUMS-play.txt
+```
+
+Sideload-артефакты и `update.json` при Play-сборке не перезаписываются.
 
 Это самый правильный путь, если цель — установка без предупреждений
 Play Protect.

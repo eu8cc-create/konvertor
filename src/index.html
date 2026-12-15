@@ -396,6 +396,7 @@
   }
   #viewConv, #viewSet { animation: fadeIn .18s ease; }
   .about { text-align: center; font-size: 11px; color: var(--muted); margin-top: 2px; }
+  /* PLAY-EXCLUDE:START */
   .update-box {
     display: none; align-items: center; gap: 10px;
     margin: 0 0 10px; padding: 10px 12px;
@@ -417,6 +418,7 @@
     background: transparent; color: var(--muted); font-size: 18px; line-height: 1; cursor: pointer;
   }
   body.editing #updateBox { display: none; }
+  /* PLAY-EXCLUDE:END */
   @keyframes fadeIn { from { opacity: 0; transform: translateY(4px); } to { opacity: 1; transform: none; } }
   html[data-font="large"] input.amount { height: 52px; font-size: 26px; padding: 8px 76px 8px 4px; }
   html[data-font="large"] .flag { height: 52px; gap: 6px; }
@@ -487,6 +489,7 @@
     <button class="head-action" id="navBtn" type="button" aria-label="Настройки" title="Настройки"><svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M4 7h16M4 12h16M4 17h16"/><circle cx="8" cy="7" r="2"/><circle cx="16" cy="12" r="2"/><circle cx="10" cy="17" r="2"/></svg></button>
   </header>
 
+  <!-- PLAY-EXCLUDE:START -->
   <div id="updateBox" class="update-box" role="status" aria-live="polite">
     <div class="update-copy">
       <strong id="updateTitle"></strong>
@@ -495,6 +498,7 @@
     <button id="updateBtn" class="update-btn" type="button">Обновить</button>
     <button id="updateClose" class="update-close" type="button" aria-label="Позже">×</button>
   </div>
+  <!-- PLAY-EXCLUDE:END -->
 
   <div id="viewConv">
     <div id="convHead">
@@ -614,7 +618,7 @@ const FETCH_TIMEOUT = 15000;
 const MAX_AMOUNT = 1e15;
 const AUTO_REFRESH_MS = 60 * 60 * 1000;
 const AUTO_CHECK_MS = 15 * 60 * 1000;
-const APP_VERSION = '1.3.7';
+const APP_VERSION = '1.3.8';
 const COPY_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><rect x="9" y="9" width="12" height="12" rx="2"/><path d="M5 15H4a2 2 0 0 1-2-2V4a2 2 0 0 1 2-2h9a2 2 0 0 1 2 2v1"/></svg>';
 const CLEAR_ICON = '<svg class="icon" viewBox="0 0 24 24" aria-hidden="true"><path d="M18 6 6 18M6 6l12 12"/></svg>';
 
@@ -1567,6 +1571,7 @@ function updateRatesFromNet() {
 }
 document.getElementById('updateRateBtn').addEventListener('click', () => { tick(); updateRatesFromNet(); });
 
+/* PLAY-EXCLUDE:START */
 // ---------- Проверка обновлений ----------
 const UPDATE_FEED_URL = 'https://raw.githubusercontent.com/eu8cc-create/konvertor/main/update.json';
 const UPDATE_FEED_FALLBACK = 'https://github.com/eu8cc-create/konvertor/releases/latest/download/update.json';
@@ -1688,6 +1693,7 @@ function startUpdate() {
 document.getElementById('updateBtn').addEventListener('click', startUpdate);
 document.getElementById('updateClose').addEventListener('click', updateHide);
 window.addEventListener('online', function () { checkForUpdates(true); });
+/* PLAY-EXCLUDE:END */
 
 // ---------- Запуск ----------
 function migrate() {
@@ -1733,7 +1739,7 @@ function migrate() {
     store.set('auto_update', on ? '1' : '0');
   });
   autoRefreshRates();
-  setTimeout(function () { checkForUpdates(false); }, 1200);
+  /* PLAY-EXCLUDE:START */ setTimeout(function () { checkForUpdates(false); }, 1200); /* PLAY-EXCLUDE:END */
   } catch (e) {
     const fatal = document.getElementById('fatal');
     if (fatal) {

@@ -4,7 +4,7 @@
 нативного Android-приложения (WebView). Поддерживает рынок, НБРБ и ЦБ РФ,
 ручные курсы, тёмную тему, настройки и полный офлайн-режим.
 
-Текущая версия — **1.3.7** (см. `VERSION`).
+Текущая версия — **1.3.8** (см. `VERSION`).
 
 Репозиторий: https://github.com/eu8cc-create/konvertor
 
@@ -66,9 +66,25 @@ $env:KEYSTORE_PASS = "<пароль из менеджера паролей>"
 
 Результат — в `dist/`:
 
-- `konvertor-rub-byn.apk` и `konvertor-rub-byn-1.3.0.apk`;
-- `konvertor-rub-byn.aab` и `konvertor-rub-byn-1.3.0.aab`;
+- `konvertor-rub-byn.apk` и `konvertor-rub-byn-1.3.8.apk`;
+- `konvertor-rub-byn.aab` и `konvertor-rub-byn-1.3.8.aab`;
 - `SHA256SUMS.txt`.
+
+Для Google Play собирается отдельный вариант без самообновления:
+
+```powershell
+$env:KEYSTORE_PASS = "<пароль из менеджера паролей>"
+.\scripts\build.ps1 -PlayStore -RunTests
+```
+
+Play-сборка:
+
+- не содержит `REQUEST_INSTALL_PACKAGES`;
+- не содержит `UpdateManager` и `InstallResultReceiver`;
+- не показывает баннер обновления и не скачивает APK;
+- сохраняет артефакты отдельно: `konvertor-rub-byn-play.apk`,
+  `konvertor-rub-byn-play.aab`, `SHA256SUMS-play.txt`;
+- не перезаписывает sideload-артефакты и `update.json`.
 
 Успешная сборка заканчивается строкой `BUILD OK` и автоматически создаёт
 снапшот текущей версии.
@@ -78,8 +94,8 @@ $env:KEYSTORE_PASS = "<пароль из менеджера паролей>"
 Версия хранится в `VERSION` и синхронизируется скриптом:
 
 ```powershell
-.\scripts\version.ps1 -Bump patch      # 1.3.7 -> 1.3.8
-.\scripts\version.ps1 -Bump minor      # 1.3.7 -> 1.4.0
+.\scripts\version.ps1 -Bump patch      # 1.3.8 -> 1.3.9
+.\scripts\version.ps1 -Bump minor      # 1.3.8 -> 1.4.0
 .\scripts\version.ps1 -Version 2.0.0   # задать явно
 ```
 
@@ -103,9 +119,9 @@ https://raw.githubusercontent.com/eu8cc-create/konvertor/main/update.json
   подписи, установка через `PackageInstaller`.
 - PWA: кнопка обновления обновляет service worker и перезагружает страницу.
 
-Для работы обновлений репозиторий и релизы должны быть публичными. Если APK
-распространяется через Google Play, используйте Play In-App Updates и
-отключите собственный установщик.
+Для работы обновлений репозиторий и релизы должны быть публичными. В Play-сборке
+`-PlayStore` проверка обновлений и установка APK отключены: для Google Play
+используйте Play In-App Updates.
 
 ## Снапшоты и восстановление
 
@@ -138,4 +154,6 @@ https://raw.githubusercontent.com/eu8cc-create/konvertor/main/update.json
 - Пароль keystore не хранится в репозитории и документации.
 - Для Android 7 (minSdk 24) в `src/index.html` запрещены `async/await`
   и optional chaining (`?.`) — сборка это проверяет.
+- Для Google Play используйте только `-PlayStore`; sideload-сборка с
+  `REQUEST_INSTALL_PACKAGES` для Play не подходит.
 - Подробная карта проекта и история граблей — в `docs/Другому_агенту.md`.
