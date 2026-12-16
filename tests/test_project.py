@@ -120,6 +120,14 @@ def test_new_currencies():
         assert code in manifest['name']
 
 
+def test_quick_buttons_removed():
+    text = read(SRC / 'index.html')
+    assert 'id="quick"' not in text
+    assert 'renderQuick' not in text
+    assert 'presets' not in text
+    assert 'Быстро:' not in text
+
+
 
 def test_versions_consistent():
     version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()

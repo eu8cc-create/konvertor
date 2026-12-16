@@ -4,7 +4,7 @@
 нативного Android-приложения (WebView). Поддерживает рынок, НБРБ и ЦБ РФ,
 ручные курсы, тёмную тему, настройки и полный офлайн-режим.
 
-Текущая версия — **1.3.8** (см. `VERSION`).
+Текущая версия — **1.3.9** (см. `VERSION`).
 
 Репозиторий: https://github.com/eu8cc-create/konvertor
 
@@ -66,8 +66,8 @@ $env:KEYSTORE_PASS = "<пароль из менеджера паролей>"
 
 Результат — в `dist/`:
 
-- `konvertor-rub-byn.apk` и `konvertor-rub-byn-1.3.8.apk`;
-- `konvertor-rub-byn.aab` и `konvertor-rub-byn-1.3.8.aab`;
+- `konvertor-rub-byn.apk` и `konvertor-rub-byn-1.3.9.apk`;
+- `konvertor-rub-byn.aab` и `konvertor-rub-byn-1.3.9.aab`;
 - `SHA256SUMS.txt`.
 
 Для Google Play собирается отдельный вариант без самообновления:
@@ -94,8 +94,8 @@ Play-сборка:
 Версия хранится в `VERSION` и синхронизируется скриптом:
 
 ```powershell
-.\scripts\version.ps1 -Bump patch      # 1.3.8 -> 1.3.9
-.\scripts\version.ps1 -Bump minor      # 1.3.8 -> 1.4.0
+.\scripts\version.ps1 -Bump patch      # 1.3.9 -> 1.3.10
+.\scripts\version.ps1 -Bump minor      # 1.3.9 -> 1.4.0
 .\scripts\version.ps1 -Version 2.0.0   # задать явно
 ```
 

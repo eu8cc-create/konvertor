@@ -43,7 +43,8 @@ def main():
             assert page.locator('#appVersion').inner_text() == APP_VERSION
             assert page.locator('#amt_rub').get_attribute('aria-label') == 'Российские рубли (RUB)'
             assert 'Стартовые курсы' in page.locator('#rateInfo').inner_text()
-            assert page.locator('#quick button').count() == 2
+            assert page.locator('#quick').count() == 0
+            assert page.locator('.quick').count() == 0
 
             tiles = page.evaluate("""() => Array.from(document.querySelectorAll('#fields .flag')).map((t) => ({
                 flag: !!t.querySelector('svg.flag-img'),

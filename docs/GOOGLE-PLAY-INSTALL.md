@@ -2,7 +2,7 @@
 
 Дата: 02.12.2026
 Актуализировано: 15.12.2026
-Версия проекта: **1.3.8**
+Версия проекта: **1.3.9**
 
 Статус: **рекомендация реализована в 1.3.8.** Для Play используется отдельная
 сборка `scripts\build.ps1 -PlayStore`.
@@ -199,7 +199,7 @@ Play AAB     — без REQUEST_INSTALL_PACKAGES, обновления чере�
 ```text
 dist\konvertor-rub-byn-play.apk
 dist\konvertor-rub-byn-play.aab
-dist\konvertor-rub-byn-play-1.3.8.aab
+dist\konvertor-rub-byn-play-1.3.9.aab
 dist\SHA256SUMS-play.txt
 ```
 
