@@ -46,6 +46,30 @@ def main():
             assert page.locator('#quick').count() == 0
             assert page.locator('.quick').count() == 0
 
+            zero_hint = page.evaluate("""() => {
+                const inp = document.getElementById('amt_rub');
+                const hint = inp.parentNode.querySelector('.zero-hint');
+                const empty = {
+                    hints: document.querySelectorAll('#fields .zero-hint').length,
+                    shown: hint ? getComputedStyle(hint).display : 'missing',
+                    padding: parseFloat(getComputedStyle(inp).paddingLeft),
+                    placeholder: inp.placeholder
+                };
+                inp.focus();
+                const focused = {
+                    shown: hint ? getComputedStyle(hint).display : 'missing',
+                    padding: parseFloat(getComputedStyle(inp).paddingLeft)
+                };
+                inp.blur();
+                document.body.classList.remove('editing');
+                return { empty, focused };
+            }""")
+            assert zero_hint['empty']['hints'] == 3
+            assert zero_hint['empty']['shown'] != 'none'
+            assert zero_hint['empty']['padding'] > 4
+            assert zero_hint['focused']['shown'] != 'none'
+            assert zero_hint['focused']['padding'] > 4
+
             tiles = page.evaluate("""() => Array.from(document.querySelectorAll('#fields .flag')).map((t) => ({
                 flag: !!t.querySelector('svg.flag-img'),
                 code: t.querySelector('.f-code').textContent,
@@ -60,6 +84,17 @@ def main():
 
             page.fill('#amt_rub', '100')
             assert float(page.locator('#amt_byn').input_value()) > 0
+
+            filled_hint = page.evaluate("""() => {
+                const inp = document.getElementById('amt_rub');
+                const hint = inp.parentNode.querySelector('.zero-hint');
+                return {
+                    shown: getComputedStyle(hint).display,
+                    padding: parseFloat(getComputedStyle(inp).paddingLeft)
+                };
+            }""")
+            assert filled_hint['shown'] == 'none'
+            assert abs(filled_hint['padding'] - 4) < 0.5
 
             clear_one = page.evaluate("""() => {
                 const inp = document.getElementById('amt_rub');

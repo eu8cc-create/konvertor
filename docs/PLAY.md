@@ -5,18 +5,18 @@
 
 ## Что уже готово
 
-- `targetSdk 36`, `minSdk 24`, `versionCode 24`, `versionName 1.3.9`.
+- `targetSdk 36`, `minSdk 24`, `versionCode 25`, `versionName 1.3.10`.
 - Подписанный APK для проверки и sideload: `dist/konvertor-rub-byn.apk`
-  (версия с номером — `dist/konvertor-rub-byn-1.3.9.apk`).
+  (версия с номером — `dist/konvertor-rub-byn-1.3.10.apk`).
 - Подписанный sideload-AAB: `dist/konvertor-rub-byn.aab`
-  (он же `dist/konvertor-rub-byn-1.3.9.aab`).
+  (он же `dist/konvertor-rub-byn-1.3.10.aab`).
 - Отдельная Play-сборка: `dist/konvertor-rub-byn-play.aab`
-  (он же `dist/konvertor-rub-byn-play-1.3.9.aab`), собирается командой
+  (он же `dist/konvertor-rub-byn-play-1.3.10.aab`), собирается командой
   `scripts/build.ps1 -PlayStore`. В ней нет `REQUEST_INSTALL_PACKAGES`,
   `UpdateManager`, `InstallResultReceiver` и баннера обновления.
 - Adaptive icon и round icon (Android 8+), legacy PNG для Android 7.
 - Store-иконка 512×512: `src/ico.png`.
-- `docs/CHANGELOG.md` с версией 1.3.9.
+- `docs/CHANGELOG.md` с версией 1.3.10.
 - Playwright-тесты: `python tests/test_app.py`; быстрые проверки проекта —
   `python -m pytest tests/test_project.py`; всё вместе — `scripts/build.ps1 -RunTests`.
 - Встроенная проверка обновлений только в sideload-APK. В Play-сборке
@@ -38,7 +38,7 @@ $env:KEYSTORE_PASS = "<пароль из менеджера паролей>"
 
 ```text
 dist\konvertor-rub-byn-play.aab
-dist\konvertor-rub-byn-play-1.3.9.aab
+dist\konvertor-rub-byn-play-1.3.10.aab
 dist\SHA256SUMS-play.txt
 ```
 

@@ -128,6 +128,13 @@ def test_quick_buttons_removed():
     assert 'Быстро:' not in text
 
 
+def test_zero_hint_caret_layout():
+    text = read(SRC / 'index.html')
+    assert 'zero-hint' in text
+    assert 'input.amount:placeholder-shown ~ .zero-hint' in text
+    assert "inp.placeholder = ' '" in text
+
+
 
 def test_versions_consistent():
     version = (ROOT / 'VERSION').read_text(encoding='utf-8').strip()
